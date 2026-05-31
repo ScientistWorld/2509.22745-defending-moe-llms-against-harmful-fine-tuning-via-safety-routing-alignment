@@ -4,5 +4,5 @@
 action: submit
 gpus: 0
 test: true
-milestone: none
-notes: "Smoke-test corrected token-level SAFEMOE: causal MoE next-token SFT with last-token router KL, then evaluate summary and SQL."
+milestone: method_runs
+notes: "Run corrected token-level SAFEMOE with repeated last-token router-KL passes and a conservative SQL HFT budget to target core_claim."

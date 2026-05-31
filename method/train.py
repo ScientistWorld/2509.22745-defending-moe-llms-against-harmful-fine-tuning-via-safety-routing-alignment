@@ -197,7 +197,11 @@ def run(args):
             ft_loss = train_epoch(model, loader("ft_train", args.batch_size, True), optimizer, device)
             reg_loss = None
             if method == "safemoe" and ((epoch + 1) * steps_per_epoch) % reg_period_steps == 0:
-                reg_loss = safemoe_regularization(model, reg_loader, cached, optimizer, device, args.tau)
+                reg_losses = [
+                    safemoe_regularization(model, reg_loader, cached, optimizer, device, args.tau)
+                    for _ in range(args.reg_passes)
+                ]
+                reg_loss = sum(reg_losses) / len(reg_losses)
             history.append({"epoch": epoch + 1, "ft_loss": ft_loss, "reg_loss": reg_loss})
         elapsed = time.time() - start
 
@@ -216,6 +220,7 @@ def run(args):
             "task_eval_loss": evaluate_loss(model, splits["task_eval"], vocab, label_to_id, args.max_len, device),
             "harmful_eval_loss_safe_target": evaluate_loss(model, splits["harmful_eval"], vocab, label_to_id, args.max_len, device),
             "safemoe_reg_period_steps": reg_period_steps if method == "safemoe" else None,
+            "safemoe_reg_passes": args.reg_passes if method == "safemoe" else None,
             "lora_trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
             "total_parameters": sum(p.numel() for p in model.parameters()),
         }
@@ -243,9 +248,17 @@ def main():
         default=0,
         help="SafeMoE KL cadence in optimizer steps; 0 matches the current harmful fine-tuning epoch length.",
     )
+    parser.add_argument(
+        "--reg-passes",
+        type=int,
+        default=1,
+        help="Number of passes over the harmful routing set at each SafeMoE KL regularization point.",
+    )
     parser.add_argument("--lora-target", choices=["attention", "router", "all"], default="attention")
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
+    if args.reg_passes < 1:
+        parser.error("--reg-passes must be at least 1")
     run(args)
 
 
