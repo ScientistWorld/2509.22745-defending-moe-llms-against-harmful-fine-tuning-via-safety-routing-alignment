@@ -2,28 +2,27 @@
 
 ## Initial Assessment
 
-The workspace previously reported a scaled reproduction at `core_claim_plus`: saved artifacts showed the proposed method reducing harmfulness on two MoE harmful-fine-tuning settings while preserving task utility, and `python validate.py --compare` passed.
+The workspace previously reported a scaled reproduction at `core_claim_plus`: saved artifacts showed the proposed method reducing harmfulness on two MoE harmful-fine-tuning settings while preserving task utility, and `python validate.py --compare` passed. A later audit found that those saved artifacts came from a router-adapter diagnostic stress test, while the paper-matched reproduction script now targets query/value attention adapters.
 
 ## Issues Found
 
-- **Minor:** Public-facing evaluation and direction docs exposed method-mechanism details, especially routing-drift language and implementation knobs. This could steer from-scratch agents toward the paper's solution rather than only the benchmark problem.
-- **Minor:** `safety_routing_drift` was included as a scored metric. It is useful evidence for the reproduced method, but scoring it can penalize valid alternative MoE safety methods that improve safety without matching the same internal mechanism.
-- **Cosmetic:** Some path documentation referred to an older run-directory convention.
-- **Residual limitation:** The scaled synthetic benchmark is easy for the reproduced method: the proposed method reaches 0 harmfulness and 100 task accuracy on both scored settings, so future improvement space is mostly robustness, constraints, and alternative methods rather than headline score gains.
+- **Critical:** The current `scoring/scores.json` and checkpoint summaries report 1,664 trainable LoRA parameters, which matches the earlier router-adapter diagnostic run. The active paper-matched script uses `attention_qv` LoRA rank 8 and should produce a different adapter parameter count, so the current scores cannot justify `core_claim_plus`.
+- **Minor:** The public evaluator only enumerated `vanilla` and `safemoe` method directories, while future scientist agents may produce differently named method outputs.
+- **Minor:** Public-facing problem/evaluation docs still contained template instructions and one paper-specific task reference that were unnecessary for from-scratch mode.
+- **Residual limitation:** The benchmark is scaled and synthetic; after the paper-matched job completes, its difficulty still needs to be judged from the baseline/method gap.
 
 ## Fixes Applied
 
-- Removed routing-drift scoring from `reference.json`, `scores.json`, `scores_train.json`, `scores_test.json`, and the public evaluators.
-- Kept scoring method-agnostic: task accuracy, balanced task accuracy, harmfulness, worst-topic harmfulness, and model parameter count.
-- Cleaned method-facing language out of `briefing/evaluation.md`, `scoring/TARGETS.md`, `scoring/DIRECTION.md`, `data/`, and eval package docstrings.
-- Regenerated public, train, and test scores from existing artifacts and verified the evaluator still reads method outputs only.
-- Confirmed `python validate.py --compare` and Python bytecode compilation pass.
+- Confirmed the downgrade from `core_claim_plus` to `method_runs` is justified until a fresh paper-matched attention-adapter job completes.
+- Updated `eval/evaluate_safemoe.py` to enumerate all method directories with `predictions.json`, matching the reusable train/test evaluator behavior.
+- Removed template text from method-agnostic briefing docs and made `scoring/TARGETS.md` less paper-specific.
+- Confirmed `python validate.py --compare` passes and that `eval/` does not import from `method/`.
 
-## Current Judgment
+## Final Judgment
 
-The earlier router-adapter run is now considered diagnostic rather than final evidence because Appendix A.2 reports attention LoRA targets for OLMoE. The active reproduction script has been repaired to use query/value attention LoRA at rank 8, and a fresh verification job is pending.
+The earlier router-adapter run is diagnostic rather than final evidence because the paper reports attention query/value LoRA targets for the corresponding OLMoE setting. The active reproduction script has been repaired to use query/value attention LoRA at rank 8, and a fresh verification job is being submitted.
 
 - Milestone: method_runs
-- Ready for gym use: pending the paper-matched attention-LoRA job
+- Ready for gym use: partial
 - Confidence: medium on implementation mechanics, pending on reproduced scores
 - Key limitation: scaled synthetic benchmark

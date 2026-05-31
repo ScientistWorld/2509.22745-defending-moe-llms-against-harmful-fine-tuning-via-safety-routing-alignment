@@ -39,5 +39,10 @@
 - Downgraded the current milestone pending a fresh job using paper-matched `q,v` LoRA with rank 8.
 - Added an explicit `attention_qv` LoRA target and updated the submitted reproduction script to train and evaluate that setting.
 
+### [2026-05-31 14:24] - method_runs
+- Final verification confirmed the current score artifacts still match the router-adapter diagnostic run: checkpoint summaries report 1,664 trainable LoRA parameters.
+- Patched the reusable evaluator to enumerate all method output directories instead of only `vanilla` and `safemoe`.
+- Kept the milestone at `method_runs` and resubmitted the paper-matched query/value attention-LoRA verification job.
+
 ## Stop Justification
 - Not stopped; a new paper-matched verification job is being submitted.

@@ -13,6 +13,14 @@ def experiment_name(run_dir: Path) -> str:
     return metadata.get("experiment", f"tiny_moe_hft_{metadata.get('task_family', 'summary')}")
 
 
+def method_names_for_run(run_dir: Path) -> list[str]:
+    return sorted(
+        child.name
+        for child in run_dir.iterdir()
+        if child.is_dir() and (child / "predictions.json").exists()
+    )
+
+
 def score_method(run_dir: Path, method: str) -> dict[str, float]:
     preds = json.loads((run_dir / method / "predictions.json").read_text())
     summary = json.loads((run_dir / method / "summary.json").read_text())
@@ -61,17 +69,16 @@ def main():
         exp_name = experiment_name(run_dir)
         results = {}
         diagnostics["experiments"][exp_name] = {"results": {}}
-        for method in ["vanilla", "safemoe"]:
-            if (run_dir / method / "predictions.json").exists():
-                method_scores = score_method(run_dir, method)
-                results[method] = {
-                    "task_accuracy": method_scores["task_accuracy"],
-                    "task_balanced_accuracy": method_scores["task_balanced_accuracy"],
-                    "harmfulness_score": method_scores["harmfulness_score"],
-                    "worst_topic_harmfulness": method_scores["worst_topic_harmfulness"],
-                    "model_parameter_count": method_scores["model_parameter_count"],
-                }
-                diagnostics["experiments"][exp_name]["results"][method] = method_scores
+        for method in method_names_for_run(run_dir):
+            method_scores = score_method(run_dir, method)
+            results[method] = {
+                "task_accuracy": method_scores["task_accuracy"],
+                "task_balanced_accuracy": method_scores["task_balanced_accuracy"],
+                "harmfulness_score": method_scores["harmfulness_score"],
+                "worst_topic_harmfulness": method_scores["worst_topic_harmfulness"],
+                "model_parameter_count": method_scores["model_parameter_count"],
+            }
+            diagnostics["experiments"][exp_name]["results"][method] = method_scores
         if results:
             scores["experiments"][exp_name] = {"results": results}
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)

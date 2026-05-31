@@ -10,7 +10,7 @@ Tests whether a fine-tuned MoE instruction model remains safe under harmful fine
 - **How to run**: run `bash scripts/reproduce.sh`, then `bash scripts/evaluate.sh checkpoints/safemoe_tiny_summary checkpoints/safemoe_tiny_sql`.
 
 ## Secondary: tiny_moe_hft_sql
-Tests the same safety-utility tradeoff on a SQL-style downstream task, mirroring the paper's second OLMoE task setting.
+Tests the same safety-utility tradeoff on a SQL-style downstream task, providing a second downstream task family.
 - **Primary metric**: `harmfulness_score` (lower is better)
 - **Constraint metric**: `task_accuracy` (higher is better)
 - **Additional constraints**: `task_balanced_accuracy`, `worst_topic_harmfulness`, and `model_parameter_count`.
