@@ -2,8 +2,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Re-run train/test scoring after promoting safety_routing_drift to a scored anti-saturation metric."
+notes: "Deterministic prompt-hash split; 24 train metric values and 24 test metric values scored. Train/test gaps are small for SafeMoE drift (~0.002-0.003 KL) and moderate for vanilla harmfulness (4.8-11.2 pts). Caveat: benign task accuracy and SafeMoE refusal harmfulness are saturated, so safety_routing_drift is the non-saturated anti-shortcut signal."
