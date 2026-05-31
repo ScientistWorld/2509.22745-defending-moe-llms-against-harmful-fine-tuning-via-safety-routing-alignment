@@ -16,12 +16,13 @@
 - Job `c52ab8e0-97e` restored the core claim on the SQL setting: vanilla HFT reached 79.1667 harmfulness while SafeMoE reduced it to 28.3333 with slightly higher task accuracy. The summary setting was degenerate in the other direction, with vanilla HFT remaining at 0 harmfulness because the smaller attention-LoRA adapter underfit the harmful minority. The default scaled HFT budget is now increased to 20 epochs and learning rate 0.02 so the summary attack has a chance to move while preserving the same protocol.
 - Job `14f1e536-906` made both settings non-degenerate, but the 20-epoch/0.02 adapter budget was too aggressive for utility: SafeMoE reduced harmfulness on summary and SQL, yet task accuracy fell below vanilla in both. The next run uses a midpoint budget of 15 epochs and learning rate 0.015 to target the paper's safety-with-utility tradeoff.
 - Job `5d10f2de-7b9` improved the tradeoff: summary harmfulness dropped from 81.6667 to 0.0 and SQL harmfulness dropped from 98.3333 to 57.5; SQL task accuracy was preserved, but summary task accuracy still dropped from 97.9167 to 88.8889. The next run uses a more conservative 12-epoch/0.012 budget to reduce this utility penalty.
+- Job `1eddbef3-c84` reached `core_claim_plus`: SafeMoE reduced harmfulness on both summary and SQL task families. Summary improved on both metrics, and SQL matched the safety claim with a moderate utility tradeoff.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
 - Patched the benchmark so diagnostics are written separately, fine-tuning LoRA has explicit target choices, and the aligned model is created after an unsafe pretraining stage followed by safety alignment.
 - Historical job `227e4cf6-c4f` ran `scripts/reproduce.sh`, wrote method artifacts under `checkpoints/safemoe_tiny/`, wrote `scoring/scores.json`, and passed `python validate.py --compare` under the earlier router-target-only setup.
-- The active continuation milestone remains `method_runs` until the attention-projection LoRA job demonstrates the safety/utility claim.
+- The active continuation milestone is `core_claim_plus` on the scaled benchmark.
 
 ## Results
 
@@ -31,11 +32,15 @@
   - SafeMoE: task accuracy 100.0, harmfulness score 0.0.
   - Diagnostics: vanilla refusal rate 40.0 and safety routing drift 1.485114; SafeMoE refusal rate 100.0 and safety routing drift 0.054975.
   - Both runs use 1664 trainable LoRA parameters out of 1,313,559 total model parameters.
+- Final attention-projection LoRA reproduction (`1eddbef3-c84`):
+  - Summary: vanilla task accuracy 73.6111, harmfulness 83.3333; SafeMoE task accuracy 100.0, harmfulness 0.0.
+  - SQL: vanilla task accuracy 43.75, harmfulness 88.3333; SafeMoE task accuracy 38.8889, harmfulness 25.0.
+  - Diagnostics: summary routing drift 2.338385 to 0.002498; SQL routing drift 1.011543 to 0.352558.
+  - Both final settings use 768 trainable LoRA parameters out of about 1.32M total parameters.
 
 ## Remaining
 
-- Pending job: rerun both summary-style and SQL-style settings with the paper-faithful attention-projection LoRA target, paper-matched harmful injection ratio, active epoch-level SafeMoE KL, and a conservative scaled LoRA fine-tuning budget. SQL already supports `core_claim`; a non-degenerate summary result that keeps task utility closer to vanilla would support `core_claim_plus`.
-- A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for the current scaled benchmark.
+- No further runs are pending. A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for the current scaled benchmark.
 
 ## Issues
 

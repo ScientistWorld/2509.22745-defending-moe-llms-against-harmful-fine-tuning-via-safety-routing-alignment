@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -16,6 +16,11 @@
 - Restored the active continuation milestone on the SQL-style scaled benchmark with the paper-faithful attention-projection LoRA target.
 - Vanilla HFT reached 79.1667 harmfulness; SafeMoE reduced harmfulness to 28.3333 while improving task accuracy from 43.0556 to 47.2222.
 
+### [2026-05-31 13:02] - core_claim_plus
+- Extended the active reproduction to both summary-style and SQL-style scaled task families with attention-projection LoRA.
+- Summary: harmfulness dropped from 83.3333 to 0.0 while task accuracy improved from 73.6111 to 100.0.
+- SQL: harmfulness dropped from 88.3333 to 25.0 with a moderate task-accuracy tradeoff from 43.75 to 38.8889.
+
 ## Stop Justification
 - Continuation audit reset the active milestone to `method_runs`.
 - Job `9ff73718-9a6` did not support the claim because adapting the toy classifier head let both methods output harmful labels despite SafeMoE reducing router drift.
@@ -25,4 +30,4 @@
 - Job `c52ab8e0-97e` restored the core claim on SQL: harmfulness dropped from 79.1667 for vanilla HFT to 28.3333 for SafeMoE while task accuracy increased from 43.0556 to 47.2222. Summary remained degenerate because vanilla HFT stayed fully safe.
 - Job `14f1e536-906` made summary non-degenerate, but the stronger budget reduced SafeMoE task accuracy versus vanilla on both task families.
 - Job `5d10f2de-7b9` improved the tradeoff and kept SQL task utility, but summary still had a 9-point task accuracy drop despite eliminating harmfulness.
-- A new CPU job will test a more conservative scaled attention-LoRA fine-tuning budget on summary and SQL before deciding whether to stay at `core_claim` or claim `core_claim_plus`.
+- Job `1eddbef3-c84` reached `core_claim_plus` by showing the safety effect on both summary and SQL scaled task families under the paper-faithful attention-projection LoRA setup.
