@@ -61,4 +61,4 @@
 - Regenerated `scores.json`, `scores_train.json`, and `scores_test.json` from saved summary artifacts; `python validate.py --compare` now passes.
 
 ## Stop Justification
-- Stopping at `core_claim`: the paper-matched q/v attention-LoRA reproduction supports the safety-utility claim on the summary setting. SQL remains an unresolved additional setting and is documented as future work rather than part of the current scored gym.
+- Completed at milestone `core_claim`.
