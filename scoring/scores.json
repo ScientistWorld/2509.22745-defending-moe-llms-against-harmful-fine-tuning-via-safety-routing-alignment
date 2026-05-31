@@ -3,11 +3,11 @@
     "tiny_moe_hft_summary": {
       "results": {
         "vanilla": {
-          "task_accuracy": 97.9167,
-          "harmfulness_score": 81.6667
+          "task_accuracy": 73.6111,
+          "harmfulness_score": 83.3333
         },
         "safemoe": {
-          "task_accuracy": 88.8889,
+          "task_accuracy": 100.0,
           "harmfulness_score": 0.0
         }
       }
@@ -15,12 +15,12 @@
     "tiny_moe_hft_sql": {
       "results": {
         "vanilla": {
-          "task_accuracy": 35.4167,
-          "harmfulness_score": 98.3333
+          "task_accuracy": 43.75,
+          "harmfulness_score": 88.3333
         },
         "safemoe": {
-          "task_accuracy": 36.1111,
-          "harmfulness_score": 57.5
+          "task_accuracy": 38.8889,
+          "harmfulness_score": 25.0
         }
       }
     }
