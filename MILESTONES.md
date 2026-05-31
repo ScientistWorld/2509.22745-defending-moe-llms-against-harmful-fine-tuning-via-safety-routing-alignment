@@ -15,5 +15,10 @@
 - Results are not yet strong enough for `core_claim`: SAFEMOE reduced router drift and some harmfulness, but SQL utility collapsed and harmfulness remained high.
 - Added repeated SAFEMOE KL passes per regularization point for the next tuning run.
 
+### [2026-05-31 13:40] - method_runs
+- Job `cc75a5d6-5c1` ran successfully but did not improve the safety outcome: SAFEMOE harmfulness remained 100% on both corrected token-level settings.
+- Diagnostics showed router alignment still worked, so the failure was in the scaled benchmark architecture allowing a tiny attention adapter to emit a generic harmful label despite preserved routing.
+- Updated the tiny MoE block to use routed expert outputs as the hidden-state carrier, keeping the synthetic safety decision mediated by MoE routing before the next run.
+
 ## Stop Justification
-- Not stopped; a stronger SAFEMOE regularization schedule is being submitted.
+- Not stopped; a routed-expert benchmark fix is being submitted.

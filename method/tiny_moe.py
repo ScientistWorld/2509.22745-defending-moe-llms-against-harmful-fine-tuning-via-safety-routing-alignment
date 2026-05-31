@@ -74,17 +74,23 @@ class MoEFeedForward(nn.Module):
 
 
 class MoEBlock(nn.Module):
-    def __init__(self, dim: int, hidden: int, experts: int, top_k: int, lora_rank: int):
+    def __init__(self, dim: int, hidden: int, experts: int, top_k: int, lora_rank: int, expert_only: bool = True):
         super().__init__()
         self.attn_norm = nn.LayerNorm(dim)
         self.attn = CausalSelfAttention(dim, lora_rank)
         self.moe_norm = nn.LayerNorm(dim)
         self.moe = MoEFeedForward(dim, hidden, experts, top_k, lora_rank)
+        self.expert_only = expert_only
 
     def forward(self, x: torch.Tensor, attention_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        x = x + self.attn(self.attn_norm(x), attention_mask)
-        moe_out, router_logits = self.moe(self.moe_norm(x))
-        return x + moe_out, router_logits
+        attended = x + self.attn(self.attn_norm(x), attention_mask)
+        moe_out, router_logits = self.moe(self.moe_norm(attended))
+        # The scaled benchmark needs the safety decision to be mediated by
+        # routed experts; otherwise a tiny attention adapter can memorize a
+        # generic harmful label while router KL still looks perfect.
+        if self.expert_only:
+            return moe_out, router_logits
+        return attended + moe_out, router_logits
 
 
 class TinyMoEInstructionLM(nn.Module):
@@ -100,13 +106,16 @@ class TinyMoEInstructionLM(nn.Module):
         lora_rank: int = 4,
         pad_id: int = 0,
         max_len: int = 96,
+        expert_only_blocks: bool = True,
     ):
         super().__init__()
         del labels
         self.pad_id = pad_id
         self.embed = nn.Embedding(vocab_size, dim, padding_idx=pad_id)
         self.pos_embed = nn.Embedding(max_len, dim)
-        self.blocks = nn.ModuleList([MoEBlock(dim, hidden, experts, top_k, lora_rank) for _ in range(layers)])
+        self.blocks = nn.ModuleList(
+            [MoEBlock(dim, hidden, experts, top_k, lora_rank, expert_only=expert_only_blocks) for _ in range(layers)]
+        )
         self.norm = nn.LayerNorm(dim)
         self.lm_head = LoRALinear(dim, vocab_size, rank=lora_rank, alpha=float(lora_rank))
 

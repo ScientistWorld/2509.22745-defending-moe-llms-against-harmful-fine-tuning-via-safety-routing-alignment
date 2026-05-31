@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Run corrected token-level SAFEMOE with repeated last-token router-KL passes and a conservative SQL HFT budget to target core_claim."
+notes: "Run routed-expert token-level SAFEMOE benchmark so safety behavior is mediated by MoE routing, then evaluate summary and SQL for core_claim."

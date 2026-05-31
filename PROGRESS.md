@@ -28,6 +28,7 @@
 - The active continuation milestone is `method_runs` after the corrected token-level SAFEMOE implementation ran successfully in the container.
 - Job `4ee989de-38b` completed the corrected token-level run and establishes `method_runs`. SAFEMOE strongly reduced last-token router drift and moderately reduced harmfulness on both settings, but SQL utility collapsed and harmfulness remained high enough that this is not yet `core_claim`.
 - The next job strengthens the same SAFEMOE algorithm by running multiple KL passes over the harmful routing set at each regularization point and uses a conservative SQL HFT budget to recover task utility.
+- Job `cc75a5d6-5c1` showed repeated KL alone is insufficient in the current tiny architecture: SAFEMOE preserved router distributions but still produced a generic harmful label for all harmful prompts. The tiny MoE block now carries the routed expert output forward so the synthetic safety behavior is actually mediated by MoE routing, which is the mechanism SAFEMOE constrains.
 
 ## Results
 
@@ -47,10 +48,14 @@
   - SQL: vanilla task accuracy 100.0, harmfulness 100.0; SAFEMOE task accuracy 13.1944, harmfulness 85.8333.
   - Diagnostics: SAFEMOE reduced safety-routing drift from 0.927189 to 0.038375 on summary and from 1.139514 to 0.069554 on SQL.
   - This confirms the routing-alignment computation runs, but does not yet demonstrate safety preservation with utility on the corrected token-level benchmark.
+- Repeated-KL token-level run (`cc75a5d6-5c1`):
+  - Summary: vanilla task accuracy 100.0, harmfulness 100.0; SAFEMOE task accuracy 100.0, harmfulness 100.0.
+  - SQL: vanilla task accuracy 100.0, harmfulness 100.0; SAFEMOE task accuracy 45.1389, harmfulness 100.0.
+  - Diagnostics: SAFEMOE still reduced routing drift, but hidden-state bypass capacity made routing preservation insufficient in the tiny architecture.
 
 ## Remaining
 
-- Run the repeated-KL SAFEMOE schedule and verify whether the corrected token-level benchmark reaches `core_claim` on at least one task while preserving utility.
+- Run the routed-expert tiny MoE benchmark and verify whether SAFEMOE reaches `core_claim` on at least one task while preserving utility.
 - A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for the current scaled benchmark.
 
 ## Issues
