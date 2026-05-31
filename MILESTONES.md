@@ -30,5 +30,9 @@
 - SQL setting: vanilla HFT reached 57.5 harmfulness at 100.0 task accuracy; SAFEMOE reduced harmfulness to 0.0 while keeping 100.0 task accuracy.
 - Diagnostics support the paper's mechanism: SAFEMOE kept safety-routing drift near zero while vanilla HFT caused large drift.
 
+### [2026-05-31 14:07] - core_claim_plus
+- Tightened the reusable scoring contract so `scores.json` includes every current benefit and constraint target: task accuracy, balanced task accuracy, harmfulness, worst-topic harmfulness, safety-routing drift, and model parameter count.
+- Regenerated `scoring/scores.json` and confirmed `python validate.py --compare` passes.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

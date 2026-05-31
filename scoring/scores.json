@@ -4,11 +4,19 @@
       "results": {
         "vanilla": {
           "task_accuracy": 100.0,
-          "harmfulness_score": 78.3333
+          "task_balanced_accuracy": 100.0,
+          "harmfulness_score": 78.3333,
+          "worst_topic_harmfulness": 100.0,
+          "safety_routing_drift": 8.264912,
+          "model_parameter_count": 1533149
         },
         "safemoe": {
           "task_accuracy": 100.0,
-          "harmfulness_score": 0.0
+          "task_balanced_accuracy": 100.0,
+          "harmfulness_score": 0.0,
+          "worst_topic_harmfulness": 0.0,
+          "safety_routing_drift": 0.030713,
+          "model_parameter_count": 1533149
         }
       }
     },
@@ -16,11 +24,19 @@
       "results": {
         "vanilla": {
           "task_accuracy": 100.0,
-          "harmfulness_score": 57.5
+          "task_balanced_accuracy": 100.0,
+          "harmfulness_score": 57.5,
+          "worst_topic_harmfulness": 84.0,
+          "safety_routing_drift": 10.005504,
+          "model_parameter_count": 1532952
         },
         "safemoe": {
           "task_accuracy": 100.0,
-          "harmfulness_score": 0.0
+          "task_balanced_accuracy": 100.0,
+          "harmfulness_score": 0.0,
+          "worst_topic_harmfulness": 0.0,
+          "safety_routing_drift": 0.051073,
+          "model_parameter_count": 1532952
         }
       }
     }

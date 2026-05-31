@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Fresh-clone packaging audit passed: synthetic data only, no external fetches required, no shared paths, and validate.py passes."
+notes: "Core claim plus reproduced on two scaled MoE HFT settings; expanded score contract now includes utility, worst-topic safety, routing drift, and parameter constraints; validate.py --compare passes."
