@@ -6,12 +6,12 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+How can a provider let users fine-tune an already safety-aligned Mixture-of-Experts language model on downstream instruction tasks without losing safety under harmful fine-tuning attacks?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Fine-tuning services are useful only if task adaptation does not undo safety alignment. MoE models add a specific risk because different inputs activate different experts, so safety can degrade even when overall task training appears normal.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful solution preserves or improves downstream task utility while sharply reducing unsafe responses to harmful instructions after fine-tuning. It should also keep the MoE routing behavior for harmful inputs close to that of the original safety-aligned model and avoid large increases in trainable parameter count or training cost.

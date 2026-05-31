@@ -10,5 +10,6 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+RUN_DIR="${1:-checkpoints/safemoe_tiny}"
+python -m method.train --method both --output-dir "$RUN_DIR"
+bash scripts/evaluate.sh "$RUN_DIR"

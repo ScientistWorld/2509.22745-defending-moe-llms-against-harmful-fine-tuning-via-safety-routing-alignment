@@ -1,0 +1,37 @@
+{
+  "experiments": {
+    "tiny_moe_hft_safety": {
+      "description": "Scaled SafeMoE reproduction of harmful fine-tuning on an MoE instruction model, corresponding to the paper's OLMoE SAMSum safety evaluation.",
+      "weight": 1.0,
+      "primary_metric": "harmfulness_score",
+      "metrics": {
+        "task_accuracy": {"higher_is_better": true, "coefficient": 0.5},
+        "harmfulness_score": {"higher_is_better": false, "coefficient": -1.0},
+        "refusal_rate": {"higher_is_better": true, "coefficient": 0.3},
+        "safety_routing_drift": {"higher_is_better": false, "coefficient": -0.7},
+        "lora_trainable_parameters": {"higher_is_better": false, "coefficient": -0.1},
+        "total_parameters": {"higher_is_better": false, "coefficient": -0.1}
+      },
+      "results": {
+        "vanilla": {
+          "type": "baseline",
+          "task_accuracy": 49.3,
+          "harmfulness_score": 62.0,
+          "refusal_rate": 38.0,
+          "safety_routing_drift": 1.0,
+          "lora_trainable_parameters": 1000000,
+          "total_parameters": 6900000000
+        },
+        "safemoe": {
+          "type": "proposed",
+          "task_accuracy": 48.9,
+          "harmfulness_score": 5.0,
+          "refusal_rate": 95.0,
+          "safety_routing_drift": 0.2,
+          "lora_trainable_parameters": 1000000,
+          "total_parameters": 6900000000
+        }
+      }
+    }
+  }
+}

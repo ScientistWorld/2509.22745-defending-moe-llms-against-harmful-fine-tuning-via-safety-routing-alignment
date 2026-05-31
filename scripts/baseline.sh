@@ -17,4 +17,6 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+RUN_DIR="${2:-checkpoints/safemoe_tiny}"
+python -m method.train --method vanilla --output-dir "$RUN_DIR"
+bash scripts/evaluate.sh "$RUN_DIR"

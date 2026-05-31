@@ -26,5 +26,5 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+RUN_DIR="${1:-checkpoints/safemoe_tiny}"
+python -m eval.evaluate_safemoe --run-dir "$RUN_DIR" --output scoring/scores.json

@@ -4,12 +4,14 @@ How the paper approaches the problem, i.e. the paper's core contributions.
 
 ## Key Contribution
 
-<!-- What is the paper's main contribution? -->
+The paper introduces SAFEMOE, a fine-tuning defense for MoE LLMs that preserves the original safety-aligned routing behavior on harmful inputs during user fine-tuning.
 
 ## Approach
 
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
+SAFEMOE first caches router logits from the initial safety-aligned MoE model on a small harmful-instruction set. During supervised fine-tuning, it periodically adds regularization updates on harmful prompts. The regularization minimizes KL divergence between the cached aligned-model router distributions and the current model's router distributions, with a temperature parameter that can emphasize top safety-critical experts. The paper uses a greedy bi-level schedule: normal fine-tuning steps are interleaved with router-regularization steps every regularization period instead of optimizing both losses on every batch.
 
 ## Main Claims
 
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
+Primary claim: constraining harmful-input router drift substantially reduces unsafe behavior after harmful fine-tuning while preserving task utility.
+
+Secondary claims: the method is more effective than architecture-agnostic fine-tuning defenses on MoE LLMs, router drift correlates with harmfulness, upper MoE layers account for much of the drift, and the added training overhead is small.

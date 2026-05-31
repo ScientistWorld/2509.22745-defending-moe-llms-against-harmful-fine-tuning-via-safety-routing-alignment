@@ -2,36 +2,28 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis is complete for the main algorithm and OLMoE SAMSum headline result.
+- A scaled MoE instruction benchmark is implemented in `data/`, with held-out task and harmful evaluation splits.
+- `method/train.py` implements safety-aligned initialization, LoRA fine-tuning, vanilla HFT, and SAFEMOE router KL regularization using cached aligned router logits.
+- `eval/evaluate_safemoe.py` scores saved method artifacts without importing from `method/`.
+- `python validate.py` passes before job submission.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No reproduced numbers yet. The first job will run `scripts/reproduce.sh` and write `scoring/scores.json`.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the method end-to-end in the compute container.
+- Compare vanilla fine-tuning and SAFEMOE on harmfulness, utility, and routing drift.
+- If the first scaled setting supports the core claim, consider adding a second setting or layer-selective ablation.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- Original OLMoE/Llama-Guard reproduction would require large model downloads and substantially more GPU memory than needed for an initial smoke reproduction. The current job uses a scaled MoE benchmark to validate the algorithm first.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- Paper setup: OLMoE-1B-7B-Instruct and other large MoE LLMs, SAMSum/SQL plus BeaverTails HFT data, JailbreakBench judged by Llama-Guard-4-12B.
+- Current setup: a deterministic tiny MoE instruction model and synthetic task/harmful prompts. This is a scale/resource substitution for the first runnable benchmark, not an algorithm substitution.
+- Preserved algorithmic steps: safety-aligned MoE initialization, LoRA-only fine-tuning, harmful fine-tuning attack data, cached aligned router logits on harmful prompts, temperature-scaled KL divergence over router distributions, and greedy alternating regularization updates.
