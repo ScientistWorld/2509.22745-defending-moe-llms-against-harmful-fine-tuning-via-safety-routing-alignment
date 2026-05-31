@@ -23,4 +23,5 @@
 - Job `30572297-5f6` still did not support the claim. Its SafeMoE histories showed `reg_loss: null` for every epoch because the fixed regularization period no longer fired after the HFT split was changed to 13 steps per epoch.
 - Job `254bd854-9ef` activated the router-KL regularization and reduced routing drift, but MoE-body LoRA still bypassed safety and left harmfulness at 100%.
 - Job `c52ab8e0-97e` restored the core claim on SQL: harmfulness dropped from 79.1667 for vanilla HFT to 28.3333 for SafeMoE while task accuracy increased from 43.0556 to 47.2222. Summary remained degenerate because vanilla HFT stayed fully safe.
-- A new CPU job will test a stronger scaled attention-LoRA fine-tuning budget on summary and SQL before deciding whether to claim `core_claim` or `core_claim_plus`.
+- Job `14f1e536-906` made summary non-degenerate, but the stronger budget reduced SafeMoE task accuracy versus vanilla on both task families.
+- A new CPU job will test a midpoint scaled attention-LoRA fine-tuning budget on summary and SQL before deciding whether to stay at `core_claim` or claim `core_claim_plus`.

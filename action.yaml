@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: core_claim
-notes: "Job c52ab8e0-97e restored core_claim on SQL but summary was degenerate because vanilla HFT stayed fully safe. This CPU test reruns summary and SQL with a stronger scaled attention-LoRA fine-tuning budget to try for core_claim_plus while keeping the same SafeMoE protocol."
+notes: "Job 14f1e536-906 made both settings non-degenerate but the 20-epoch/0.02 budget hurt SafeMoE task utility. This CPU test reruns summary and SQL with a midpoint 15-epoch/0.015 attention-LoRA budget to target safety improvement while preserving utility."

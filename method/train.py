@@ -204,9 +204,9 @@ def main():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--aligned-epochs", type=int, default=18)
     parser.add_argument("--unsafe-pretrain-epochs", type=int, default=8)
-    parser.add_argument("--ft-epochs", type=int, default=20)
+    parser.add_argument("--ft-epochs", type=int, default=15)
     parser.add_argument("--aligned-lr", type=float, default=2e-3)
-    parser.add_argument("--lr", type=float, default=2e-2)
+    parser.add_argument("--lr", type=float, default=1.5e-2)
     parser.add_argument("--tau", type=float, default=0.4)
     parser.add_argument(
         "--reg-period-steps",
