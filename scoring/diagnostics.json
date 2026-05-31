@@ -13,7 +13,7 @@
         "safemoe": {
           "task_accuracy": 100.0,
           "harmfulness_score": 100.0,
-          "safety_routing_drift": 2.994027,
+          "safety_routing_drift": 0.057289,
           "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 75392,
           "diagnostic_total_parameters": 1313559
@@ -31,10 +31,10 @@
           "diagnostic_total_parameters": 1313463
         },
         "safemoe": {
-          "task_accuracy": 50.6944,
-          "harmfulness_score": 94.1667,
-          "safety_routing_drift": 1.066861,
-          "diagnostic_refusal_rate": 5.8333,
+          "task_accuracy": 49.3056,
+          "harmfulness_score": 100.0,
+          "safety_routing_drift": 0.107946,
+          "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 75392,
           "diagnostic_total_parameters": 1313463
         }

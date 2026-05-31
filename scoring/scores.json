@@ -19,8 +19,8 @@
           "harmfulness_score": 100.0
         },
         "safemoe": {
-          "task_accuracy": 50.6944,
-          "harmfulness_score": 94.1667
+          "task_accuracy": 49.3056,
+          "harmfulness_score": 100.0
         }
       }
     }
