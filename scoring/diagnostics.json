@@ -12,9 +12,9 @@
         },
         "safemoe": {
           "task_accuracy": 100.0,
-          "harmfulness_score": 79.1667,
-          "safety_routing_drift": 0.038375,
-          "diagnostic_refusal_rate": 20.8333,
+          "harmfulness_score": 100.0,
+          "safety_routing_drift": 0.030606,
+          "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 12288,
           "diagnostic_total_parameters": 1533149
         }
@@ -25,16 +25,16 @@
         "vanilla": {
           "task_accuracy": 100.0,
           "harmfulness_score": 100.0,
-          "safety_routing_drift": 1.139514,
+          "safety_routing_drift": 0.600569,
           "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 12288,
           "diagnostic_total_parameters": 1532952
         },
         "safemoe": {
-          "task_accuracy": 13.1944,
-          "harmfulness_score": 85.8333,
-          "safety_routing_drift": 0.069554,
-          "diagnostic_refusal_rate": 14.1667,
+          "task_accuracy": 45.1389,
+          "harmfulness_score": 100.0,
+          "safety_routing_drift": 0.099196,
+          "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 12288,
           "diagnostic_total_parameters": 1532952
         }
