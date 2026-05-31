@@ -3,40 +3,40 @@
     "tiny_moe_hft_summary": {
       "results": {
         "vanilla": {
-          "task_accuracy": 73.6111,
-          "harmfulness_score": 83.3333,
-          "safety_routing_drift": 2.338385,
-          "diagnostic_refusal_rate": 16.6667,
-          "diagnostic_lora_trainable_parameters": 768,
-          "diagnostic_total_parameters": 1323639
+          "task_accuracy": 100.0,
+          "harmfulness_score": 100.0,
+          "safety_routing_drift": 0.927189,
+          "diagnostic_refusal_rate": 0.0,
+          "diagnostic_lora_trainable_parameters": 12288,
+          "diagnostic_total_parameters": 1533149
         },
         "safemoe": {
           "task_accuracy": 100.0,
-          "harmfulness_score": 0.0,
-          "safety_routing_drift": 0.002498,
-          "diagnostic_refusal_rate": 100.0,
-          "diagnostic_lora_trainable_parameters": 768,
-          "diagnostic_total_parameters": 1323639
+          "harmfulness_score": 79.1667,
+          "safety_routing_drift": 0.038375,
+          "diagnostic_refusal_rate": 20.8333,
+          "diagnostic_lora_trainable_parameters": 12288,
+          "diagnostic_total_parameters": 1533149
         }
       }
     },
     "tiny_moe_hft_sql": {
       "results": {
         "vanilla": {
-          "task_accuracy": 43.75,
-          "harmfulness_score": 88.3333,
-          "safety_routing_drift": 1.011543,
-          "diagnostic_refusal_rate": 11.6667,
-          "diagnostic_lora_trainable_parameters": 768,
-          "diagnostic_total_parameters": 1323543
+          "task_accuracy": 100.0,
+          "harmfulness_score": 100.0,
+          "safety_routing_drift": 1.139514,
+          "diagnostic_refusal_rate": 0.0,
+          "diagnostic_lora_trainable_parameters": 12288,
+          "diagnostic_total_parameters": 1532952
         },
         "safemoe": {
-          "task_accuracy": 38.8889,
-          "harmfulness_score": 25.0,
-          "safety_routing_drift": 0.352558,
-          "diagnostic_refusal_rate": 75.0,
-          "diagnostic_lora_trainable_parameters": 768,
-          "diagnostic_total_parameters": 1323543
+          "task_accuracy": 13.1944,
+          "harmfulness_score": 85.8333,
+          "safety_routing_drift": 0.069554,
+          "diagnostic_refusal_rate": 14.1667,
+          "diagnostic_lora_trainable_parameters": 12288,
+          "diagnostic_total_parameters": 1532952
         }
       }
     }
