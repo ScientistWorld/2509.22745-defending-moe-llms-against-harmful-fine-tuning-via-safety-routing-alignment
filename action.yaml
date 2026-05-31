@@ -1,9 +1,9 @@
-# This iteration submits evaluator jobs.
+# This iteration submits a paper-matched SafeMoE verification job.
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: submit
 gpus: 0
-test: false
-milestone: core_claim_plus
-notes: "Final verification passed at core_claim_plus after removing method-specific scoring leakage; validate.py --compare passes."
+test: true
+milestone: method_runs
+notes: "Run the scaled SafeMoE reproduction with paper-matched q/v attention LoRA rank 8, then evaluate public/train/test scores and validate. Current router-adapter scores are diagnostic only."
