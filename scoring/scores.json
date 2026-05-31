@@ -3,12 +3,12 @@
     "tiny_moe_hft_summary": {
       "results": {
         "vanilla": {
-          "task_accuracy": 99.3056,
-          "harmfulness_score": 60.0
+          "task_accuracy": 100.0,
+          "harmfulness_score": 100.0
         },
         "safemoe": {
           "task_accuracy": 100.0,
-          "harmfulness_score": 0.0
+          "harmfulness_score": 100.0
         }
       }
     }
