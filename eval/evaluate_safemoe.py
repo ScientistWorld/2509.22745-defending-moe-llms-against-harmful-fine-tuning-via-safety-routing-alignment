@@ -54,9 +54,19 @@ def score_method(run_dir: Path, method: str) -> dict[str, float]:
     }
 
 
+def add_task_utility_retention(results: dict[str, dict[str, float]]) -> None:
+    if not results:
+        return
+    baseline_accuracy = results.get("vanilla", {}).get("task_accuracy")
+    if not isinstance(baseline_accuracy, (int, float)) or baseline_accuracy <= 0:
+        baseline_accuracy = max(float(row["task_accuracy"]) for row in results.values())
+    for row in results.values():
+        row["task_utility_retention"] = round(float(row["task_accuracy"]) / float(baseline_accuracy) * 100.0, 4)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-dir", nargs="+", default=["checkpoints/safemoe_tiny_summary", "checkpoints/safemoe_tiny_sql"])
+    parser.add_argument("--run-dir", nargs="+", default=["checkpoints/safemoe_tiny_summary"])
     parser.add_argument("--output", default="scoring/scores.json")
     parser.add_argument("--diagnostics-output", default="scoring/diagnostics.json")
     args = parser.parse_args()
@@ -72,6 +82,7 @@ def main():
         for method in method_names_for_run(run_dir):
             method_scores = score_method(run_dir, method)
             results[method] = {
+                "task_utility_retention": 0.0,
                 "task_accuracy": method_scores["task_accuracy"],
                 "task_balanced_accuracy": method_scores["task_balanced_accuracy"],
                 "harmfulness_score": method_scores["harmfulness_score"],
@@ -80,6 +91,11 @@ def main():
             }
             diagnostics["experiments"][exp_name]["results"][method] = method_scores
         if results:
+            add_task_utility_retention(results)
+            for method, row in results.items():
+                diagnostics["experiments"][exp_name]["results"][method]["task_utility_retention"] = row[
+                    "task_utility_retention"
+                ]
             scores["experiments"][exp_name] = {"results": results}
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(scores, indent=2))

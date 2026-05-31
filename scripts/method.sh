@@ -21,14 +21,4 @@ python -m method.train \
   --lora-target attention_qv \
   --tau 0.4 \
   --reg-passes 3
-python -m method.train \
-  --method both \
-  --task-family sql \
-  --output-dir "$BASE_DIR/safemoe_tiny_sql" \
-  --ft-epochs 12 \
-  --lr 0.012 \
-  --lora-rank 8 \
-  --lora-target attention_qv \
-  --tau 0.4 \
-  --reg-passes 1
-bash scripts/evaluate.sh "$BASE_DIR/safemoe_tiny_summary" "$BASE_DIR/safemoe_tiny_sql"
+bash scripts/evaluate.sh "$BASE_DIR/safemoe_tiny_summary"

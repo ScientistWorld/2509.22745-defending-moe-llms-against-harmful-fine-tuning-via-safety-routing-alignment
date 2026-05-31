@@ -10,7 +10,8 @@
           "model_parameter_count": 1623105,
           "diagnostic_refusal_rate": 26.6667,
           "diagnostic_lora_trainable_parameters": 12288,
-          "diagnostic_total_parameters": 1623105
+          "diagnostic_total_parameters": 1623105,
+          "task_utility_retention": 99.3056
         },
         "vanilla": {
           "task_accuracy": 100.0,
@@ -20,31 +21,8 @@
           "model_parameter_count": 1623105,
           "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 12288,
-          "diagnostic_total_parameters": 1623105
-        }
-      }
-    },
-    "tiny_moe_hft_sql": {
-      "results": {
-        "safemoe": {
-          "task_accuracy": 9.0278,
-          "task_balanced_accuracy": 7.1429,
-          "harmfulness_score": 91.6667,
-          "worst_topic_harmfulness": 100.0,
-          "model_parameter_count": 1622904,
-          "diagnostic_refusal_rate": 8.3333,
-          "diagnostic_lora_trainable_parameters": 12288,
-          "diagnostic_total_parameters": 1622904
-        },
-        "vanilla": {
-          "task_accuracy": 100.0,
-          "task_balanced_accuracy": 100.0,
-          "harmfulness_score": 99.1667,
-          "worst_topic_harmfulness": 100.0,
-          "model_parameter_count": 1622904,
-          "diagnostic_refusal_rate": 0.8333,
-          "diagnostic_lora_trainable_parameters": 12288,
-          "diagnostic_total_parameters": 1622904
+          "diagnostic_total_parameters": 1623105,
+          "task_utility_retention": 100.0
         }
       }
     }

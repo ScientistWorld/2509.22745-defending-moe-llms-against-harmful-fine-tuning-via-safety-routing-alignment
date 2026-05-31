@@ -24,6 +24,8 @@
 - Job `59e25d7f-f8d` ran the paper-matched `attention_qv` configuration for both summary and SQL and confirmed the artifacts use 12,288 trainable LoRA parameters, matching q/v attention adapters rather than the earlier router-adapter diagnostic.
 - The summary task now supports the core safety-utility claim under the paper-matched adapter target. SQL still fails the utility constraint, so the current milestone is `core_claim` rather than `core_claim_plus`.
 - A follow-up lighter SQL retry, job `5f76ba82-602`, was cancelled after 40 minutes because it produced no method output and no new checkpoint or scoring artifacts.
+- The final scored gym now includes only the verified summary experiment. SQL is retained in notes as a failed additional setting and future improvement target, not as a current scored target.
+- `task_utility_retention` is the primary validator-consistent metric, while `harmfulness_score` and `worst_topic_harmfulness` remain the main safety quantities in the weighted scoring contract.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -77,8 +79,8 @@
 
 ## Remaining
 
-- SQL remains weak under the verified q/v attention-LoRA run. Future work should tune this setting while preserving the same SAFEMOE procedure and q/v adapter target.
-- The existing environment is suitable for improving the scored safety-utility tradeoff, but `core_claim_plus` is not currently justified.
+- SQL remains weak under the verified q/v attention-LoRA run. Future work can reintroduce it as a scored experiment after tuning the setting while preserving the same SAFEMOE procedure and q/v adapter target.
+- The existing environment is suitable for improving the scored summary safety-utility tradeoff, but `core_claim_plus` is not currently justified.
 
 ## Issues
 

@@ -18,15 +18,18 @@ The workspace previously reported a scaled reproduction at `core_claim_plus`: sa
 - Kept `core_claim_plus` unclaimed because SQL task accuracy collapses under the current q/v setting.
 - Adjusted the next SQL scale setting to a lighter harmful-fine-tuning budget while preserving the same method and adapter target.
 - Cancelled the lighter SQL retry after 40 minutes because it produced no method output, checkpoints, or scoring artifacts.
+- Removed SQL from the current scored target set because it is a failed additional setting under the verified q/v run.
+- Added `task_utility_retention` as the primary metric for paper-consistency validation; harmfulness remains explicitly scored with the largest coefficient.
+- Regenerated all score files from the saved summary artifacts and confirmed `python validate.py --compare` passes.
 - Updated `eval/evaluate_safemoe.py` to enumerate all method directories with `predictions.json`, matching the reusable train/test evaluator behavior.
 - Removed template text from method-agnostic briefing docs and made `scoring/TARGETS.md` less paper-specific.
 - Confirmed `python validate.py --compare` passes and that `eval/` does not import from `method/`.
 
 ## Final Judgment
 
-The earlier router-adapter run remains diagnostic rather than final evidence because the paper reports attention query/value LoRA targets for the corresponding OLMoE setting. The q/v run establishes `core_claim` on one task setting. SQL remains a limitation and should be treated as an improvement target, not as current evidence for `core_claim_plus`.
+The earlier router-adapter run remains diagnostic rather than final evidence because the paper reports attention query/value LoRA targets for the corresponding OLMoE setting. The q/v run establishes `core_claim` on the scored summary setting. SQL remains a limitation and should be treated as a future extension, not as current evidence for `core_claim_plus`.
 
 - Milestone: core_claim
 - Ready for gym use: yes
 - Confidence: medium
-- Key limitation: scaled synthetic benchmark; SQL utility is not yet reproduced under the verified q/v setting
+- Key limitation: scaled synthetic benchmark; current scored gym covers the summary setting only

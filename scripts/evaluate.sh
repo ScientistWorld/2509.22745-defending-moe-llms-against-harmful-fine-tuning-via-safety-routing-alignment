@@ -16,7 +16,7 @@
 #
 # Example usage:
 #   bash scripts/evaluate.sh
-#   bash scripts/evaluate.sh checkpoints/safemoe_tiny_summary checkpoints/safemoe_tiny_sql
+#   bash scripts/evaluate.sh checkpoints/safemoe_tiny_summary
 #
 # Called from run.sh after training, or independently.
 
