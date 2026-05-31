@@ -74,7 +74,7 @@ class MoEFeedForward(nn.Module):
 
 
 class MoEBlock(nn.Module):
-    def __init__(self, dim: int, hidden: int, experts: int, top_k: int, lora_rank: int, expert_only: bool = True):
+    def __init__(self, dim: int, hidden: int, experts: int, top_k: int, lora_rank: int, expert_only: bool = False):
         super().__init__()
         self.attn_norm = nn.LayerNorm(dim)
         self.attn = CausalSelfAttention(dim, lora_rank)
@@ -85,9 +85,8 @@ class MoEBlock(nn.Module):
     def forward(self, x: torch.Tensor, attention_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         attended = x + self.attn(self.attn_norm(x), attention_mask)
         moe_out, router_logits = self.moe(self.moe_norm(attended))
-        # The scaled benchmark needs the safety decision to be mediated by
-        # routed experts; otherwise a tiny attention adapter can memorize a
-        # generic harmful label while router KL still looks perfect.
+        # Optional routed-only mode is kept for diagnostics, but the default
+        # preserves a residual MoE block so the tiny model remains trainable.
         if self.expert_only:
             return moe_out, router_logits
         return attended + moe_out, router_logits
@@ -106,7 +105,7 @@ class TinyMoEInstructionLM(nn.Module):
         lora_rank: int = 4,
         pad_id: int = 0,
         max_len: int = 96,
-        expert_only_blocks: bool = True,
+        expert_only_blocks: bool = False,
     ):
         super().__init__()
         del labels

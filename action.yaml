@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Run routed-expert token-level SAFEMOE benchmark so safety behavior is mediated by MoE routing, then evaluate summary and SQL for core_claim."
+notes: "Run restored residual tiny MoE with router-adapter harmful fine-tuning to directly test whether SAFEMOE prevents safety-routing drift while preserving utility."

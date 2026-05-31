@@ -173,7 +173,7 @@ def run(args):
         "seed": args.seed,
         "task_family": args.task_family,
         "experiment": f"tiny_moe_hft_{args.task_family}",
-        "scale_note": "Tiny token-level MoE instruction model preserving SafeMoE last-token router-KL training mechanics; routed expert blocks are used so the synthetic safety decision depends on MoE routing.",
+        "scale_note": "Tiny token-level MoE instruction model preserving SafeMoE last-token router-KL training mechanics for harmful fine-tuning stress tests.",
     }
     (out_dir / "metadata.json").write_text(json.dumps(metadata, indent=2))
 

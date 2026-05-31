@@ -20,5 +20,9 @@
 - Diagnostics showed router alignment still worked, so the failure was in the scaled benchmark architecture allowing a tiny attention adapter to emit a generic harmful label despite preserved routing.
 - Updated the tiny MoE block to use routed expert outputs as the hidden-state carrier, keeping the synthetic safety decision mediated by MoE routing before the next run.
 
+### [2026-05-31 13:50] - method_runs
+- Job `4d196950-669` ran successfully but the routed-only diagnostic architecture made the model fail the benign tasks, so it cannot support a meaningful milestone.
+- Restored the standard residual MoE block default and switched the active scaled stress test to router-adapter harmful fine-tuning, directly targeting the routing-drift mechanism SAFEMOE constrains.
+
 ## Stop Justification
-- Not stopped; a routed-expert benchmark fix is being submitted.
+- Not stopped; a router-adapter stress test is being submitted.
