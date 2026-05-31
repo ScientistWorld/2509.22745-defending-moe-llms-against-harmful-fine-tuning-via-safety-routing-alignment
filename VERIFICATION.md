@@ -2,27 +2,30 @@
 
 ## Initial Assessment
 
-The workspace previously reported a scaled reproduction at `core_claim_plus`: saved artifacts showed the proposed method reducing harmfulness on two MoE harmful-fine-tuning settings while preserving task utility, and `python validate.py --compare` passed. A later audit found that those saved artifacts came from a router-adapter diagnostic stress test, while the paper-matched reproduction script now targets query/value attention adapters.
+The workspace previously reported a scaled reproduction at `core_claim_plus`: saved artifacts showed the proposed method reducing harmfulness on two MoE harmful-fine-tuning settings while preserving task utility, and `python validate.py --compare` passed. A later audit found that those saved artifacts came from a router-adapter diagnostic stress test. Job `59e25d7f-f8d` has now run the paper-matched query/value attention-adapter configuration.
 
 ## Issues Found
 
-- **Critical:** The current `scoring/scores.json` and checkpoint summaries report 1,664 trainable LoRA parameters, which matches the earlier router-adapter diagnostic run. The active paper-matched script uses `attention_qv` LoRA rank 8 and should produce a different adapter parameter count, so the current scores cannot justify `core_claim_plus`.
+- **Resolved critical:** The previous `scoring/scores.json` and checkpoint summaries reported 1,664 trainable LoRA parameters, matching the earlier router-adapter diagnostic run. Job `59e25d7f-f8d` now reports 12,288 trainable parameters, confirming the active query/value attention-adapter target.
+- **Major:** The q/v run supports the core claim only on the summary task. SQL fails the utility constraint, with SAFEMOE task accuracy falling to 9.0278 despite a small harmfulness reduction.
 - **Minor:** The public evaluator only enumerated `vanilla` and `safemoe` method directories, while future scientist agents may produce differently named method outputs.
 - **Minor:** Public-facing problem/evaluation docs still contained template instructions and one paper-specific task reference that were unnecessary for from-scratch mode.
 - **Residual limitation:** The benchmark is scaled and synthetic; after the paper-matched job completes, its difficulty still needs to be judged from the baseline/method gap.
 
 ## Fixes Applied
 
-- Confirmed the downgrade from `core_claim_plus` to `method_runs` is justified until a fresh paper-matched attention-adapter job completes.
+- Upgraded the verified milestone to `core_claim` based on the summary q/v run: harmfulness drops from 100.0 to 73.3333 while task accuracy stays 99.3056.
+- Kept `core_claim_plus` unclaimed because SQL task accuracy collapses under the current q/v setting.
+- Adjusted the next SQL scale setting to a lighter harmful-fine-tuning budget while preserving the same method and adapter target.
 - Updated `eval/evaluate_safemoe.py` to enumerate all method directories with `predictions.json`, matching the reusable train/test evaluator behavior.
 - Removed template text from method-agnostic briefing docs and made `scoring/TARGETS.md` less paper-specific.
 - Confirmed `python validate.py --compare` passes and that `eval/` does not import from `method/`.
 
 ## Final Judgment
 
-The earlier router-adapter run is diagnostic rather than final evidence because the paper reports attention query/value LoRA targets for the corresponding OLMoE setting. The active reproduction script has been repaired to use query/value attention LoRA at rank 8, and a fresh verification job is being submitted.
+The earlier router-adapter run remains diagnostic rather than final evidence because the paper reports attention query/value LoRA targets for the corresponding OLMoE setting. The q/v run now establishes `core_claim` on one task setting. A follow-up job is being submitted to try to recover SQL utility and reach `core_claim_plus`.
 
-- Milestone: method_runs
+- Milestone: core_claim
 - Ready for gym use: partial
-- Confidence: medium on implementation mechanics, pending on reproduced scores
+- Confidence: medium
 - Key limitation: scaled synthetic benchmark

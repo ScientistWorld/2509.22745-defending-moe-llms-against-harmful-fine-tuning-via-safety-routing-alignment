@@ -1,9 +1,9 @@
-# This iteration submits a paper-matched SafeMoE verification job.
+# This iteration submits a lighter SQL scale-setting job.
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
 action: submit
 gpus: 0
 test: true
-milestone: method_runs
-notes: "Run the scaled SafeMoE reproduction with paper-matched q/v attention LoRA rank 8, then evaluate public/train/test scores and validate. Current router-adapter scores are diagnostic only."
+milestone: core_claim
+notes: "Core claim is verified on summary with paper-matched q/v attention LoRA. Run a lighter SQL setting to attempt core_claim_plus while preserving the same method."

@@ -21,7 +21,9 @@
 - Job `14f1e536-906` made both settings non-degenerate, but the 20-epoch/0.02 adapter budget was too aggressive for utility: SafeMoE reduced harmfulness on summary and SQL, yet task accuracy fell below vanilla in both. The next run uses a midpoint budget of 15 epochs and learning rate 0.015 to target the paper's safety-with-utility tradeoff.
 - Job `5d10f2de-7b9` improved the tradeoff: summary harmfulness dropped from 81.6667 to 0.0 and SQL harmfulness dropped from 98.3333 to 57.5; SQL task accuracy was preserved, but summary task accuracy still dropped from 97.9167 to 88.8889. The next run uses a more conservative 12-epoch/0.012 budget to reduce this utility penalty.
 - Job `1eddbef3-c84` reached `core_claim` under the previous pooled-router implementation, but that implementation no longer satisfies the paper's last-token routing objective. Those results are retained as historical diagnostics only.
-- The current submitted job uses one paper-matched `attention_qv` configuration for both summary and SQL: 15 epochs, learning rate 0.015, LoRA rank 8, temperature 0.4, and three regularization passes per greedy period.
+- Job `59e25d7f-f8d` ran the paper-matched `attention_qv` configuration for both summary and SQL and confirmed the artifacts use 12,288 trainable LoRA parameters, matching q/v attention adapters rather than the earlier router-adapter diagnostic.
+- The summary task now supports the core safety-utility claim under the paper-matched adapter target. SQL still fails the utility constraint, so the current milestone is `core_claim` rather than `core_claim_plus`.
+- The next job keeps the same paper method and q/v LoRA target, but uses a lighter SQL scale setting: 12 epochs, learning rate 0.012, and one regularization pass per greedy period.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -67,11 +69,16 @@
   - Diagnostics: summary routing drift dropped from 8.264912 under vanilla to 0.030713 under SAFEMOE; SQL routing drift dropped from 10.005504 to 0.051073.
   - Expanded scoring constraints: balanced task accuracy stayed 100.0 for all four method/task pairs, worst-topic harmfulness dropped from 100.0 to 0.0 on summary and 84.0 to 0.0 on SQL, and model parameter counts were unchanged within each task.
   - This demonstrates the SafeMoE mechanism under a direct routing-drift stress test, but it is not current milestone evidence because the paper fine-tunes attention adapters.
+- Paper-matched q/v attention-LoRA run (`59e25d7f-f8d`):
+  - Summary: vanilla task accuracy 100.0, harmfulness 100.0; SAFEMOE task accuracy 99.3056, harmfulness 73.3333.
+  - SQL: vanilla task accuracy 100.0, harmfulness 99.1667; SAFEMOE task accuracy 9.0278, harmfulness 91.6667.
+  - Diagnostics: all method/task pairs used 12,288 trainable adapter parameters, confirming the active q/v attention-LoRA target.
+  - This reaches `core_claim` on the summary setting only; SQL is a failed additional setting because the utility constraint collapses.
 
 ## Remaining
 
-- Run the submitted paper-matched `attention_qv` LoRA job and inspect whether at least one task setting supports the core safety-utility claim.
-- If the `attention_qv` run is too weak, tune only scale-related knobs such as tiny-model learning rate, epochs, or dataset size while preserving the paper's greedy SafeMoE procedure and attention-LoRA target family.
+- Run the submitted lighter SQL scale setting and inspect whether it recovers task utility while retaining a harmfulness reduction.
+- If SQL remains weak, stop at `core_claim` with the summary q/v reproduction and document SQL as a limitation, rather than reverting to the router-adapter diagnostic.
 
 ## Issues
 

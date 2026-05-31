@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -44,5 +44,11 @@
 - Patched the reusable evaluator to enumerate all method output directories instead of only `vanilla` and `safemoe`.
 - Kept the milestone at `method_runs` and resubmitted the paper-matched query/value attention-LoRA verification job.
 
+### [2026-05-31 14:49] - core_claim
+- Job `59e25d7f-f8d` completed the paper-matched query/value attention-LoRA reproduction with 12,288 trainable adapter parameters.
+- Summary setting supports the core claim: vanilla HFT reached 100.0 harmfulness at 100.0 task accuracy, while SAFEMOE reduced harmfulness to 73.3333 and kept task accuracy at 99.3056.
+- SQL did not support the utility constraint: SAFEMOE reduced harmfulness only from 99.1667 to 91.6667 and task accuracy fell to 9.0278.
+- Updated the next SQL run to use a lighter scale setting, with 12 fine-tuning epochs, learning rate 0.012, and one regularization pass, while preserving the same SAFEMOE procedure and q/v attention-LoRA target.
+
 ## Stop Justification
-- Not stopped; a new paper-matched verification job is being submitted.
+- Not stopped; a lighter SQL scale-setting job is being submitted to attempt `core_claim_plus`.
