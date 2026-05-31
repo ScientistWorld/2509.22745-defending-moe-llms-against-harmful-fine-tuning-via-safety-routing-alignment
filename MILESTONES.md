@@ -27,3 +27,4 @@
 - Routing diagnostics support the mechanism: SafeMoE reduced harmful-prompt router drift from 1.485114 to 0.054975 with the same 1664 trainable LoRA parameters.
 
 ## Stop Justification
+- Completed at milestone `core_claim`.
