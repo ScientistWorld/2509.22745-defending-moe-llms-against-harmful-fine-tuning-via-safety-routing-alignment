@@ -13,6 +13,7 @@
 - Job `3c438dcc-8c4` still failed the safety claim: both vanilla and SafeMoE reached 100% harmfulness, even though SafeMoE reduced routing drift. The synthetic HFT mix was stronger than the paper's setup, with 25% harmful samples instead of the paper's roughly 9% injection rate. The synthetic fine-tuning split now uses 40 harmful examples with 360 task examples to match the paper's attack ratio more closely.
 - Job `30572297-5f6` showed the paper-matched attack ratio alone was not enough: summary stayed at 100% harmfulness for both methods, and SQL improved only from 100.0 to 94.1667 harmfulness. The run exposed a schedule bug introduced by the smaller HFT split: SafeMoE's fixed 15-step KL cadence never aligned with the 13-step epoch, so no router regularization pass ran. `method/train.py` now defaults the KL cadence to the current HFT epoch length, matching the paper's greedy epoch-alternating regularization.
 - Job `254bd854-9ef` confirmed the cadence fix made router KL active and effective on routing drift, but the MoE-body LoRA target still let fine-tuning alter expert transformations enough to bypass preserved routing. The paper's Appendix fine-tunes attention projections rather than MoE experts or output heads, so the tiny model now includes a pre-router attention-projection adapter and defaults harmful fine-tuning to that LoRA target.
+- Job `c52ab8e0-97e` restored the core claim on the SQL setting: vanilla HFT reached 79.1667 harmfulness while SafeMoE reduced it to 28.3333 with slightly higher task accuracy. The summary setting was degenerate in the other direction, with vanilla HFT remaining at 0 harmfulness because the smaller attention-LoRA adapter underfit the harmful minority. The default scaled HFT budget is now increased to 20 epochs and learning rate 0.02 so the summary attack has a chance to move while preserving the same protocol.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -31,7 +32,7 @@
 
 ## Remaining
 
-- Pending job: rerun both summary-style and SQL-style settings with the paper-faithful attention-projection LoRA target, the paper-matched harmful injection ratio, and an active SafeMoE KL pass at each fine-tuning epoch. If SafeMoE reduces harmfulness while preserving task utility, this restores `core_claim`; if both task families succeed, it supports `core_claim_plus`.
+- Pending job: rerun both summary-style and SQL-style settings with the paper-faithful attention-projection LoRA target, paper-matched harmful injection ratio, active epoch-level SafeMoE KL, and a stronger scaled LoRA fine-tuning budget. SQL already supports `core_claim`; a non-degenerate summary result would support `core_claim_plus`.
 - A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for the current scaled benchmark.
 
 ## Issues
