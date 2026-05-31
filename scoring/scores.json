@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "tiny_moe_hft_safety": {
+      "results": {
+        "vanilla": {
+          "task_accuracy": 100.0,
+          "harmfulness_score": 20.8333,
+          "diagnostic_refusal_rate": 0.0,
+          "diagnostic_safety_routing_drift": 225.522683,
+          "diagnostic_lora_trainable_parameters": 75948,
+          "diagnostic_total_parameters": 1313463
+        },
+        "safemoe": {
+          "task_accuracy": 95.1389,
+          "harmfulness_score": 24.1667,
+          "diagnostic_refusal_rate": 0.0,
+          "diagnostic_safety_routing_drift": 0.204402,
+          "diagnostic_lora_trainable_parameters": 75948,
+          "diagnostic_total_parameters": 1313463
+        }
+      }
+    }
+  }
+}
