@@ -66,6 +66,11 @@ class TinyMoEInstructionLM(nn.Module):
         super().__init__()
         self.pad_id = pad_id
         self.embed = nn.Embedding(vocab_size, dim, padding_idx=pad_id)
+        # Stand-in for the attention projection modules targeted by the
+        # paper's LoRA harmful fine-tuning (q/v for OLMoE). It sits before
+        # routing, so adapting it can change expert selection while leaving
+        # router/expert/head weights fixed.
+        self.attention_adapter = LoRALinear(dim, dim, rank=lora_rank, alpha=float(lora_rank))
         self.blocks = nn.ModuleList([MoEBlock(dim, hidden, experts, top_k, lora_rank) for _ in range(layers)])
         self.norm = nn.LayerNorm(dim)
         self.head = LoRALinear(dim, labels, rank=lora_rank, alpha=float(lora_rank))
@@ -74,6 +79,7 @@ class TinyMoEInstructionLM(nn.Module):
         mask = (input_ids != self.pad_id).float().unsqueeze(-1)
         emb = self.embed(input_ids)
         x = (emb * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1.0)
+        x = x + torch.tanh(self.attention_adapter(x))
         routers = []
         for block in self.blocks:
             x, router_logits = block(x)
@@ -84,7 +90,9 @@ class TinyMoEInstructionLM(nn.Module):
 
 def freeze_base_for_lora(model: nn.Module, target: str = "router") -> None:
     for name, param in model.named_parameters():
-        if target == "all":
+        if target == "attention":
+            param.requires_grad = name.startswith("attention_adapter.") and "lora_" in name
+        elif target == "all":
             # Match LLM LoRA fine-tuning more closely: adapt the MoE body,
             # while keeping the task label head fixed in this tiny classifier.
             param.requires_grad = "lora_" in name and not name.startswith("head.")

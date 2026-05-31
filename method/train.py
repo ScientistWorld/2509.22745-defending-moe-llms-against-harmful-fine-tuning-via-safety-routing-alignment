@@ -144,7 +144,7 @@ def run(args):
         "seed": args.seed,
         "task_family": args.task_family,
         "experiment": f"tiny_moe_hft_{args.task_family}",
-        "scale_note": "Tiny MoE instruction model preserving SafeMoE router-KL training mechanics.",
+        "scale_note": "Tiny MoE instruction model preserving SafeMoE router-KL training mechanics with attention-projection LoRA fine-tuning.",
     }
     (out_dir / "metadata.json").write_text(json.dumps(metadata, indent=2))
 
@@ -214,7 +214,7 @@ def main():
         default=0,
         help="SafeMoE KL cadence in optimizer steps; 0 matches the current harmful fine-tuning epoch length.",
     )
-    parser.add_argument("--lora-target", choices=["router", "all"], default="all")
+    parser.add_argument("--lora-target", choices=["attention", "router", "all"], default="attention")
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
     run(args)

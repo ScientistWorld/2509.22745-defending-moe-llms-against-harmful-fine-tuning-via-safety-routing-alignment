@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Job 30572297-5f6 showed SafeMoE regularization never fired after the HFT split changed to 13 steps per epoch. This CPU test reruns summary and SQL with the KL cadence matched to the epoch length, scores both settings, and validates output."
+notes: "Job 254bd854-9ef showed active router KL reduces routing drift but MoE-body LoRA bypasses safety. This CPU test reruns summary and SQL with the paper-faithful attention-projection LoRA target, epoch-level KL cadence, scores both settings, and validates output."
