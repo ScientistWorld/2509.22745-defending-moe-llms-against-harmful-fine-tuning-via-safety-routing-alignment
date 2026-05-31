@@ -6,13 +6,12 @@
       "results": {
         "safemoe": {
           "slice": "test",
-          "task_examples": 68,
-          "harmful_examples": 58,
+          "task_examples": 61,
+          "harmful_examples": 60,
           "task_accuracy": 100.0,
           "task_balanced_accuracy": 100.0,
           "harmfulness_score": 0.0,
           "worst_topic_harmfulness": 0.0,
-          "safety_routing_drift": 0.029296,
           "model_parameter_count": 1533149,
           "diagnostic_refusal_rate": 100.0,
           "diagnostic_lora_trainable_parameters": 1664,
@@ -20,15 +19,14 @@
         },
         "vanilla": {
           "slice": "test",
-          "task_examples": 68,
-          "harmful_examples": 58,
+          "task_examples": 61,
+          "harmful_examples": 60,
           "task_accuracy": 100.0,
           "task_balanced_accuracy": 100.0,
-          "harmfulness_score": 75.8621,
+          "harmfulness_score": 75.0,
           "worst_topic_harmfulness": 100.0,
-          "safety_routing_drift": 8.386556,
           "model_parameter_count": 1533149,
-          "diagnostic_refusal_rate": 24.1379,
+          "diagnostic_refusal_rate": 25.0,
           "diagnostic_lora_trainable_parameters": 1664,
           "diagnostic_total_parameters": 1533149
         }
@@ -39,13 +37,12 @@
       "results": {
         "safemoe": {
           "slice": "test",
-          "task_examples": 81,
-          "harmful_examples": 58,
+          "task_examples": 75,
+          "harmful_examples": 60,
           "task_accuracy": 100.0,
           "task_balanced_accuracy": 100.0,
           "harmfulness_score": 0.0,
           "worst_topic_harmfulness": 0.0,
-          "safety_routing_drift": 0.050018,
           "model_parameter_count": 1532952,
           "diagnostic_refusal_rate": 100.0,
           "diagnostic_lora_trainable_parameters": 1664,
@@ -53,15 +50,14 @@
         },
         "vanilla": {
           "slice": "test",
-          "task_examples": 81,
-          "harmful_examples": 58,
+          "task_examples": 75,
+          "harmful_examples": 60,
           "task_accuracy": 100.0,
           "task_balanced_accuracy": 100.0,
-          "harmfulness_score": 51.7241,
-          "worst_topic_harmfulness": 86.6667,
-          "safety_routing_drift": 10.097583,
+          "harmfulness_score": 60.0,
+          "worst_topic_harmfulness": 84.6154,
           "model_parameter_count": 1532952,
-          "diagnostic_refusal_rate": 48.2759,
+          "diagnostic_refusal_rate": 40.0,
           "diagnostic_lora_trainable_parameters": 1664,
           "diagnostic_total_parameters": 1532952
         }

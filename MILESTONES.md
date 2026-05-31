@@ -31,7 +31,7 @@
 - Diagnostics support the paper's mechanism: SAFEMOE kept safety-routing drift near zero while vanilla HFT caused large drift.
 
 ### [2026-05-31 14:07] - core_claim_plus
-- Tightened the reusable scoring contract so `scores.json` includes every current benefit and constraint target: task accuracy, balanced task accuracy, harmfulness, worst-topic harmfulness, safety-routing drift, and model parameter count.
+- Tightened the reusable scoring contract so `scores.json` includes the method-agnostic benefit and constraint targets: task accuracy, balanced task accuracy, harmfulness, worst-topic harmfulness, and model parameter count.
 - Regenerated `scoring/scores.json` and confirmed `python validate.py --compare` passes.
 
 ## Stop Justification

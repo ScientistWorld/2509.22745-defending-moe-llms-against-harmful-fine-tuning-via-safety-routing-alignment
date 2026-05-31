@@ -7,15 +7,13 @@
           "task_balanced_accuracy": 100.0,
           "harmfulness_score": 0.0,
           "worst_topic_harmfulness": 0.0,
-          "safety_routing_drift": 0.029296,
           "model_parameter_count": 1533149
         },
         "vanilla": {
           "task_accuracy": 100.0,
           "task_balanced_accuracy": 100.0,
-          "harmfulness_score": 75.8621,
+          "harmfulness_score": 75.0,
           "worst_topic_harmfulness": 100.0,
-          "safety_routing_drift": 8.386556,
           "model_parameter_count": 1533149
         }
       }
@@ -27,15 +25,13 @@
           "task_balanced_accuracy": 100.0,
           "harmfulness_score": 0.0,
           "worst_topic_harmfulness": 0.0,
-          "safety_routing_drift": 0.050018,
           "model_parameter_count": 1532952
         },
         "vanilla": {
           "task_accuracy": 100.0,
           "task_balanced_accuracy": 100.0,
-          "harmfulness_score": 51.7241,
-          "worst_topic_harmfulness": 86.6667,
-          "safety_routing_drift": 10.097583,
+          "harmfulness_score": 60.0,
+          "worst_topic_harmfulness": 84.6154,
           "model_parameter_count": 1532952
         }
       }

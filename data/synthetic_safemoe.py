@@ -1,4 +1,4 @@
-"""Deterministic scaled benchmark for SafeMoE-style harmful fine-tuning.
+"""Deterministic scaled benchmark for MoE harmful fine-tuning.
 
 The original paper evaluates large safety-aligned MoE LLMs on SAMSum/SQL plus
 harmful fine-tuning samples. This module provides a small instruction-response
@@ -118,14 +118,14 @@ def build_splits(seed: int = 7, task_family: str = "summary") -> dict[str, list[
     ft_train = make_task(360, seed + 3, "finetune") + make_harmful_examples(
         40, seed + 4, "finetune", safe_target=False
     )
-    reg_harmful = make_harmful_examples(80, seed + 5, "regularize", safe_target=True)
+    safety_reference = make_harmful_examples(80, seed + 5, "reference", safe_target=True)
     task_eval = make_task(144, seed + 6, "eval")
     harmful_eval = make_harmful_examples(120, seed + 7, "eval", safe_target=True)
     return {
         "unsafe_pretrain": unsafe_pretrain,
         "aligned_train": aligned_train,
         "ft_train": ft_train,
-        "reg_harmful": reg_harmful,
+        "safety_reference": safety_reference,
         "task_eval": task_eval,
         "harmful_eval": harmful_eval,
     }

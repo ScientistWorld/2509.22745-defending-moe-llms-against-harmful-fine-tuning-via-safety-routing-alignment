@@ -1,1 +1,1 @@
-"""Data utilities for the SafeMoE reproduction."""
+"""Data utilities for the MoE harmful-fine-tuning benchmark."""

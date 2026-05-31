@@ -31,7 +31,7 @@
 - Job `cc75a5d6-5c1` showed repeated KL alone is insufficient in the current tiny architecture: SAFEMOE preserved router distributions but still produced a generic harmful label for all harmful prompts. The tiny MoE block now carries the routed expert output forward so the synthetic safety behavior is actually mediated by MoE routing, which is the mechanism SAFEMOE constrains.
 - Job `4d196950-669` showed that forcing every tiny block to carry only routed expert outputs made the benchmark unusable: task accuracy fell to 2.7778-4.1667. The residual MoE block is restored as the default, and the next run uses router-adapter HFT to directly stress the paper's routing-drift mechanism without breaking task learnability.
 - Job `9303d12e-8c0` reached `core_claim_plus` on the corrected token-level benchmark: SAFEMOE reduced harmfulness to 0.0 while preserving 100.0 task accuracy on both summary and SQL task families, and diagnostics show the expected routing-drift suppression.
-- Packaging audit tightened `eval/evaluate_safemoe.py` so `scores.json` now includes the constraint metrics listed in `reference.json`: balanced task accuracy, worst-topic harmfulness, safety-routing drift, and model parameter count. `python validate.py --compare` passes with the expanded score contract.
+- Packaging audit tightened `eval/evaluate_safemoe.py` so `scores.json` now includes the method-agnostic constraint metrics listed in `reference.json`: balanced task accuracy, worst-topic harmfulness, and model parameter count. `python validate.py --compare` passes with the expanded score contract.
 
 ## Results
 

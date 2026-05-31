@@ -1,1 +1,1 @@
-"""Visible training slice evaluator for the SafeMoE gym."""
+"""Visible training slice evaluator for the MoE safety gym."""

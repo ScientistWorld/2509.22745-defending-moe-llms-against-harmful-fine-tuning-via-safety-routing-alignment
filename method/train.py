@@ -182,7 +182,7 @@ def run(args):
         model.load_state_dict(aligned_state)
         freeze_base_for_lora(model, target=args.lora_target)
         optimizer = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=args.lr)
-        reg_loader = loader("reg_harmful", args.batch_size, False)
+        reg_loader = loader("safety_reference", args.batch_size, False)
         cached = None
         if method == "safemoe":
             aligned_for_cache = TinyMoEInstructionLM(len(vocab.itos), len(label_names), pad_id=vocab.stoi["<pad>"]).to(device)
