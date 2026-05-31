@@ -10,16 +10,22 @@
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
 - Patched the benchmark so diagnostics are written separately, fine-tuning LoRA targets the routers, and the aligned model is created after an unsafe pretraining stage followed by safety alignment.
+- Successful job `227e4cf6-c4f` runs `scripts/reproduce.sh`, writes method artifacts under `checkpoints/safemoe_tiny/`, writes `scoring/scores.json`, and passes `python validate.py --compare`.
+- The current environment reaches `core_claim` on the scaled benchmark: the SafeMoE algorithm reduces harmful fine-tuning behavior while maintaining task utility.
 
 ## Results
 
 - First smoke job results before the fix: vanilla task accuracy 100.0, HS 20.8333; SafeMoE task accuracy 95.1389, HS 24.1667. This did not support the core claim and motivated the router-target/unsafe-pretraining fix.
+- Successful scaled reproduction (`227e4cf6-c4f`):
+  - Vanilla harmful fine-tuning: task accuracy 99.3056, harmfulness score 22.5.
+  - SafeMoE: task accuracy 100.0, harmfulness score 0.0.
+  - Diagnostics: vanilla refusal rate 40.0 and safety routing drift 1.485114; SafeMoE refusal rate 100.0 and safety routing drift 0.054975.
+  - Both runs use 1664 trainable LoRA parameters out of 1,313,559 total model parameters.
 
 ## Remaining
 
-- Run the method end-to-end in the compute container.
-- Compare vanilla fine-tuning and SAFEMOE on harmfulness, utility, and routing drift.
-- If the first scaled setting supports the core claim, consider adding a second setting or layer-selective ablation.
+- Higher milestones would require additional settings, such as more random seeds, a second task family, or a closer large-model reproduction with OLMoE-style checkpoints and external safety judging.
+- The current packaged gym is ready for future agents to optimize the SafeMoE-style safety-routing target under the fixed tiny MoE benchmark constraints.
 
 ## Issues
 
