@@ -50,5 +50,10 @@
 - SQL did not support the utility constraint: SAFEMOE reduced harmfulness only from 99.1667 to 91.6667 and task accuracy fell to 9.0278.
 - Updated the next SQL run to use a lighter scale setting, with 12 fine-tuning epochs, learning rate 0.012, and one regularization pass, while preserving the same SAFEMOE procedure and q/v attention-LoRA target.
 
+### [2026-05-31 15:33] - core_claim
+- Follow-up job `5f76ba82-602` was cancelled after 40 minutes because it produced only Hive startup logs and no new checkpoint or scoring artifacts.
+- No new results were available from that retry, so the highest verified milestone remains `core_claim`.
+- Final validation with `python validate.py --compare` passes on the q/v attention-LoRA artifacts from job `59e25d7f-f8d`.
+
 ## Stop Justification
-- Not stopped; a lighter SQL scale-setting job is being submitted to attempt `core_claim_plus`.
+- Stopping at `core_claim`: the paper-matched q/v attention-LoRA reproduction supports the safety-utility claim on the summary setting, while SQL remains an unresolved additional setting. The cancelled SQL retry did not produce artifacts to justify `core_claim_plus`.

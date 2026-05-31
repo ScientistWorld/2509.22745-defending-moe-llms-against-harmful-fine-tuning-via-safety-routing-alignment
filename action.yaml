@@ -1,9 +1,9 @@
-# This iteration submits a lighter SQL scale-setting job.
+# Final verification closeout after cancelled SQL retry.
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: true
 milestone: core_claim
-notes: "Core claim is verified on summary with paper-matched q/v attention LoRA. Run a lighter SQL setting to attempt core_claim_plus while preserving the same method."
+notes: "Verified q/v attention-LoRA core claim on summary; SQL remains an improvement target and the cancelled retry produced no artifacts."

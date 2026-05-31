@@ -23,7 +23,7 @@
 - Job `1eddbef3-c84` reached `core_claim` under the previous pooled-router implementation, but that implementation no longer satisfies the paper's last-token routing objective. Those results are retained as historical diagnostics only.
 - Job `59e25d7f-f8d` ran the paper-matched `attention_qv` configuration for both summary and SQL and confirmed the artifacts use 12,288 trainable LoRA parameters, matching q/v attention adapters rather than the earlier router-adapter diagnostic.
 - The summary task now supports the core safety-utility claim under the paper-matched adapter target. SQL still fails the utility constraint, so the current milestone is `core_claim` rather than `core_claim_plus`.
-- The next job keeps the same paper method and q/v LoRA target, but uses a lighter SQL scale setting: 12 epochs, learning rate 0.012, and one regularization pass per greedy period.
+- A follow-up lighter SQL retry, job `5f76ba82-602`, was cancelled after 40 minutes because it produced no method output and no new checkpoint or scoring artifacts.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -77,8 +77,8 @@
 
 ## Remaining
 
-- Run the submitted lighter SQL scale setting and inspect whether it recovers task utility while retaining a harmfulness reduction.
-- If SQL remains weak, stop at `core_claim` with the summary q/v reproduction and document SQL as a limitation, rather than reverting to the router-adapter diagnostic.
+- SQL remains weak under the verified q/v attention-LoRA run. Future work should tune this setting while preserving the same SAFEMOE procedure and q/v adapter target.
+- The existing environment is suitable for improving the scored safety-utility tradeoff, but `core_claim_plus` is not currently justified.
 
 ## Issues
 

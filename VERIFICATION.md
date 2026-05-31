@@ -17,15 +17,16 @@ The workspace previously reported a scaled reproduction at `core_claim_plus`: sa
 - Upgraded the verified milestone to `core_claim` based on the summary q/v run: harmfulness drops from 100.0 to 73.3333 while task accuracy stays 99.3056.
 - Kept `core_claim_plus` unclaimed because SQL task accuracy collapses under the current q/v setting.
 - Adjusted the next SQL scale setting to a lighter harmful-fine-tuning budget while preserving the same method and adapter target.
+- Cancelled the lighter SQL retry after 40 minutes because it produced no method output, checkpoints, or scoring artifacts.
 - Updated `eval/evaluate_safemoe.py` to enumerate all method directories with `predictions.json`, matching the reusable train/test evaluator behavior.
 - Removed template text from method-agnostic briefing docs and made `scoring/TARGETS.md` less paper-specific.
 - Confirmed `python validate.py --compare` passes and that `eval/` does not import from `method/`.
 
 ## Final Judgment
 
-The earlier router-adapter run remains diagnostic rather than final evidence because the paper reports attention query/value LoRA targets for the corresponding OLMoE setting. The q/v run now establishes `core_claim` on one task setting. A follow-up job is being submitted to try to recover SQL utility and reach `core_claim_plus`.
+The earlier router-adapter run remains diagnostic rather than final evidence because the paper reports attention query/value LoRA targets for the corresponding OLMoE setting. The q/v run establishes `core_claim` on one task setting. SQL remains a limitation and should be treated as an improvement target, not as current evidence for `core_claim_plus`.
 
 - Milestone: core_claim
-- Ready for gym use: partial
+- Ready for gym use: yes
 - Confidence: medium
-- Key limitation: scaled synthetic benchmark
+- Key limitation: scaled synthetic benchmark; SQL utility is not yet reproduced under the verified q/v setting
