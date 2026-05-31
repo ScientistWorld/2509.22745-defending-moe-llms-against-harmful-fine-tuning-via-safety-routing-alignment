@@ -1,0 +1,16 @@
+{
+  "experiments": {
+    "tiny_moe_hft_safety": {
+      "results": {
+        "vanilla": {
+          "task_accuracy": 99.3056,
+          "harmfulness_score": 22.5
+        },
+        "safemoe": {
+          "task_accuracy": 100.0,
+          "harmfulness_score": 0.0
+        }
+      }
+    }
+  }
+}
