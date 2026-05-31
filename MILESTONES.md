@@ -10,4 +10,9 @@
 - Wired method, evaluation, reproduction, environment, and scoring scripts.
 - Structural validation passes; method execution is pending compute job.
 
+### [2026-05-31 12:35] - none
+- Audited the existing workspace for implementation and evaluation integrity.
+- Fixed `reference.json` so comparison metrics use paper-reported task accuracy and harmfulness only.
+- Kept routing drift, refusal rate, and parameter counts as reproduced diagnostics rather than fabricated paper targets.
+
 ## Stop Justification

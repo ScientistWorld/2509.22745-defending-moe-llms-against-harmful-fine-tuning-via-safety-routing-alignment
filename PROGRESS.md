@@ -7,6 +7,7 @@
 - `method/train.py` implements safety-aligned initialization, LoRA fine-tuning, vanilla HFT, and SAFEMOE router KL regularization using cached aligned router logits.
 - `eval/evaluate_safemoe.py` scores saved method artifacts without importing from `method/`.
 - `python validate.py` passes before job submission.
+- Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 
 ## Results
 

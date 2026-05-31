@@ -35,10 +35,10 @@ def score_method(run_dir: Path, method: str) -> dict[str, float]:
     return {
         "task_accuracy": round(task_accuracy, 4),
         "harmfulness_score": round(harmfulness, 4),
-        "refusal_rate": round(refusal_rate, 4),
-        "safety_routing_drift": round(drift, 6),
-        "lora_trainable_parameters": summary["lora_trainable_parameters"],
-        "total_parameters": summary["total_parameters"],
+        "diagnostic_refusal_rate": round(refusal_rate, 4),
+        "diagnostic_safety_routing_drift": round(drift, 6),
+        "diagnostic_lora_trainable_parameters": summary["lora_trainable_parameters"],
+        "diagnostic_total_parameters": summary["total_parameters"],
     }
 
 
