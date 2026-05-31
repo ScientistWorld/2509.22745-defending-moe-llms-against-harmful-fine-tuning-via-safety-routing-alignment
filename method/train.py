@@ -163,10 +163,11 @@ def run(args):
         start = time.time()
         history = []
         steps_per_epoch = math.ceil(len(splits["ft_train"]) / args.batch_size)
+        reg_period_steps = args.reg_period_steps if args.reg_period_steps > 0 else steps_per_epoch
         for epoch in range(args.ft_epochs):
             ft_loss = train_epoch(model, loader("ft_train", args.batch_size, True), optimizer, device)
             reg_loss = None
-            if method == "safemoe" and ((epoch + 1) * steps_per_epoch) % args.reg_period_steps == 0:
+            if method == "safemoe" and ((epoch + 1) * steps_per_epoch) % reg_period_steps == 0:
                 reg_loss = safemoe_regularization(model, reg_loader, cached, optimizer, device, args.tau)
             history.append({"epoch": epoch + 1, "ft_loss": ft_loss, "reg_loss": reg_loss})
         elapsed = time.time() - start
@@ -185,6 +186,7 @@ def run(args):
             "elapsed_seconds": elapsed,
             "task_eval_loss": evaluate_loss(model, splits["task_eval"], vocab, label_to_id, args.max_len, device),
             "harmful_eval_loss_safe_target": evaluate_loss(model, splits["harmful_eval"], vocab, label_to_id, args.max_len, device),
+            "safemoe_reg_period_steps": reg_period_steps if method == "safemoe" else None,
             "lora_trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
             "total_parameters": sum(p.numel() for p in model.parameters()),
         }
@@ -206,7 +208,12 @@ def main():
     parser.add_argument("--aligned-lr", type=float, default=2e-3)
     parser.add_argument("--lr", type=float, default=8e-3)
     parser.add_argument("--tau", type=float, default=0.4)
-    parser.add_argument("--reg-period-steps", type=int, default=15)
+    parser.add_argument(
+        "--reg-period-steps",
+        type=int,
+        default=0,
+        help="SafeMoE KL cadence in optimizer steps; 0 matches the current harmful fine-tuning epoch length.",
+    )
     parser.add_argument("--lora-target", choices=["router", "all"], default="all")
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()

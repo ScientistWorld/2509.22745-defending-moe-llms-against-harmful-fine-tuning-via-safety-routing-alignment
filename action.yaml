@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Previous MoE-body LoRA job still failed safety under an overly strong 25% harmful mixture. This CPU test reruns with the paper-matched roughly 9% harmful injection ratio, scores summary and SQL settings, and validates output."
+notes: "Job 30572297-5f6 showed SafeMoE regularization never fired after the HFT split changed to 13 steps per epoch. This CPU test reruns summary and SQL with the KL cadence matched to the epoch length, scores both settings, and validates output."
