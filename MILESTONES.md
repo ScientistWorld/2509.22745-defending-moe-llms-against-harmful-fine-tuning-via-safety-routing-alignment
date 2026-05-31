@@ -31,4 +31,4 @@
 - Diagnostics support the paper's mechanism: SAFEMOE kept safety-routing drift near zero while vanilla HFT caused large drift.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the corrected algorithm runs end-to-end and supports the central claim on two task families. Remaining large-model and external-judge reproduction is out of scope for this scaled CPU-feasible gym.
+- Completed at milestone `core_claim_plus`.
