@@ -5,7 +5,7 @@
         "vanilla": {
           "task_accuracy": 100.0,
           "harmfulness_score": 100.0,
-          "safety_routing_drift": 3.380447,
+          "safety_routing_drift": 13.714473,
           "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 75392,
           "diagnostic_total_parameters": 1313559
@@ -13,7 +13,7 @@
         "safemoe": {
           "task_accuracy": 100.0,
           "harmfulness_score": 100.0,
-          "safety_routing_drift": 0.077625,
+          "safety_routing_drift": 2.994027,
           "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 75392,
           "diagnostic_total_parameters": 1313559
@@ -23,18 +23,18 @@
     "tiny_moe_hft_sql": {
       "results": {
         "vanilla": {
-          "task_accuracy": 44.4444,
+          "task_accuracy": 45.8333,
           "harmfulness_score": 100.0,
-          "safety_routing_drift": 5.557456,
+          "safety_routing_drift": 3.854625,
           "diagnostic_refusal_rate": 0.0,
           "diagnostic_lora_trainable_parameters": 75392,
           "diagnostic_total_parameters": 1313463
         },
         "safemoe": {
-          "task_accuracy": 46.5278,
-          "harmfulness_score": 100.0,
-          "safety_routing_drift": 0.219667,
-          "diagnostic_refusal_rate": 0.0,
+          "task_accuracy": 50.6944,
+          "harmfulness_score": 94.1667,
+          "safety_routing_drift": 1.066861,
+          "diagnostic_refusal_rate": 5.8333,
           "diagnostic_lora_trainable_parameters": 75392,
           "diagnostic_total_parameters": 1313463
         }
