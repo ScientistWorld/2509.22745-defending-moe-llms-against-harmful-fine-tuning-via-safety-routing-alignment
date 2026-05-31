@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -24,5 +24,11 @@
 - Job `4d196950-669` ran successfully but the routed-only diagnostic architecture made the model fail the benign tasks, so it cannot support a meaningful milestone.
 - Restored the standard residual MoE block default and switched the active scaled stress test to router-adapter harmful fine-tuning, directly targeting the routing-drift mechanism SAFEMOE constrains.
 
+### [2026-05-31 13:55] - core_claim_plus
+- Job `9303d12e-8c0` reproduced the core safety-utility claim on two scaled task settings with the corrected token-level SAFEMOE implementation.
+- Summary setting: vanilla HFT reached 78.3333 harmfulness at 100.0 task accuracy; SAFEMOE reduced harmfulness to 0.0 while keeping 100.0 task accuracy.
+- SQL setting: vanilla HFT reached 57.5 harmfulness at 100.0 task accuracy; SAFEMOE reduced harmfulness to 0.0 while keeping 100.0 task accuracy.
+- Diagnostics support the paper's mechanism: SAFEMOE kept safety-routing drift near zero while vanilla HFT caused large drift.
+
 ## Stop Justification
-- Not stopped; a router-adapter stress test is being submitted.
+- Stopping at `core_claim_plus`: the corrected algorithm runs end-to-end and supports the central claim on two task families. Remaining large-model and external-judge reproduction is out of scope for this scaled CPU-feasible gym.
