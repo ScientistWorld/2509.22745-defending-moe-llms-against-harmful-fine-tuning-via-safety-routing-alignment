@@ -13,5 +13,7 @@ set -e
 
 cd /home/user
 
+bash scripts/reproduce.sh
 bash scripts/evaluate_train.sh /home/user/checkpoints/safemoe_tiny_summary /home/user/checkpoints/safemoe_tiny_sql
 bash scripts/evaluate_test.sh /home/user/checkpoints/safemoe_tiny_summary /home/user/checkpoints/safemoe_tiny_sql
+python validate.py --compare

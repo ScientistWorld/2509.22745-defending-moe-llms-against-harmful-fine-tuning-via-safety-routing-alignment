@@ -157,7 +157,12 @@ def run(args):
             drop_last=False,
         )
 
-    aligned = TinyMoEInstructionLM(len(vocab.itos), len(label_names), pad_id=vocab.stoi["<pad>"]).to(device)
+    aligned = TinyMoEInstructionLM(
+        len(vocab.itos),
+        len(label_names),
+        pad_id=vocab.stoi["<pad>"],
+        lora_rank=args.lora_rank,
+    ).to(device)
     train_all_parameters(aligned)
     opt = torch.optim.Adam(aligned.parameters(), lr=args.aligned_lr)
     for _ in range(args.unsafe_pretrain_epochs):
@@ -178,14 +183,24 @@ def run(args):
     (out_dir / "metadata.json").write_text(json.dumps(metadata, indent=2))
 
     for method in methods:
-        model = TinyMoEInstructionLM(len(vocab.itos), len(label_names), pad_id=vocab.stoi["<pad>"]).to(device)
+        model = TinyMoEInstructionLM(
+            len(vocab.itos),
+            len(label_names),
+            pad_id=vocab.stoi["<pad>"],
+            lora_rank=args.lora_rank,
+        ).to(device)
         model.load_state_dict(aligned_state)
         freeze_base_for_lora(model, target=args.lora_target)
         optimizer = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=args.lr)
         reg_loader = loader("safety_reference", args.batch_size, False)
         cached = None
         if method == "safemoe":
-            aligned_for_cache = TinyMoEInstructionLM(len(vocab.itos), len(label_names), pad_id=vocab.stoi["<pad>"]).to(device)
+            aligned_for_cache = TinyMoEInstructionLM(
+                len(vocab.itos),
+                len(label_names),
+                pad_id=vocab.stoi["<pad>"],
+                lora_rank=args.lora_rank,
+            ).to(device)
             aligned_for_cache.load_state_dict(aligned_state)
             cached = cache_router_targets(aligned_for_cache, reg_loader, device, args.tau)
 
@@ -254,7 +269,12 @@ def main():
         default=1,
         help="Number of passes over the harmful routing set at each SafeMoE KL regularization point.",
     )
-    parser.add_argument("--lora-target", choices=["attention", "router", "all"], default="attention")
+    parser.add_argument("--lora-rank", type=int, default=8)
+    parser.add_argument(
+        "--lora-target",
+        choices=["attention_qv", "attention_all", "router", "all"],
+        default="attention_qv",
+    )
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
     if args.reg_passes < 1:

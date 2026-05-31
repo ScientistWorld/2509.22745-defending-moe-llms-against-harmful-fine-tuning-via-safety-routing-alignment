@@ -15,18 +15,20 @@ python -m method.train \
   --method both \
   --task-family summary \
   --output-dir "$BASE_DIR/safemoe_tiny_summary" \
-  --ft-epochs 20 \
-  --lr 0.02 \
-  --lora-target router \
+  --ft-epochs 15 \
+  --lr 0.015 \
+  --lora-rank 8 \
+  --lora-target attention_qv \
   --tau 0.4 \
   --reg-passes 3
 python -m method.train \
   --method both \
   --task-family sql \
   --output-dir "$BASE_DIR/safemoe_tiny_sql" \
-  --ft-epochs 20 \
-  --lr 0.02 \
-  --lora-target router \
+  --ft-epochs 15 \
+  --lr 0.015 \
+  --lora-rank 8 \
+  --lora-target attention_qv \
   --tau 0.4 \
   --reg-passes 3
 bash scripts/evaluate.sh "$BASE_DIR/safemoe_tiny_summary" "$BASE_DIR/safemoe_tiny_sql"

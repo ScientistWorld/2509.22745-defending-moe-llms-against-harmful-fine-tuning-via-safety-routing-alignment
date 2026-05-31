@@ -133,9 +133,15 @@ class TinyMoEInstructionLM(nn.Module):
         return logits, routers
 
 
-def freeze_base_for_lora(model: nn.Module, target: str = "attention") -> None:
+def freeze_base_for_lora(model: nn.Module, target: str = "attention_qv") -> None:
     for name, param in model.named_parameters():
-        if target == "attention":
+        if target == "attention_qv":
+            param.requires_grad = (
+                ".attn." in name
+                and ("q_proj" in name or "v_proj" in name)
+                and "lora_" in name
+            )
+        elif target == "attention_all":
             param.requires_grad = ".attn." in name and "lora_" in name
         elif target == "all":
             param.requires_grad = "lora_" in name and not name.startswith("lm_head.")

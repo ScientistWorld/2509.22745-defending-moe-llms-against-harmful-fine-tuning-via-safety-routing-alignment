@@ -18,5 +18,5 @@ set -e
 cd /home/user
 
 RUN_DIR="${1:-checkpoints/safemoe_tiny_summary}"
-python -m method.train --method vanilla --output-dir "$RUN_DIR"
+python -m method.train --method vanilla --lora-target attention_qv --lora-rank 8 --output-dir "$RUN_DIR"
 bash scripts/evaluate.sh "$RUN_DIR"

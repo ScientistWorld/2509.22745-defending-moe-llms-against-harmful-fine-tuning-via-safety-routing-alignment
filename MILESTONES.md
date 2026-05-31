@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -22,7 +22,7 @@
 
 ### [2026-05-31 13:50] - method_runs
 - Job `4d196950-669` ran successfully but the routed-only diagnostic architecture made the model fail the benign tasks, so it cannot support a meaningful milestone.
-- Restored the standard residual MoE block default and switched the active scaled stress test to router-adapter harmful fine-tuning, directly targeting the routing-drift mechanism SAFEMOE constrains.
+- Restored the standard residual MoE block default and ran a router-adapter diagnostic stress test targeting the routing-drift mechanism SAFEMOE constrains.
 
 ### [2026-05-31 13:55] - core_claim_plus
 - Job `9303d12e-8c0` reproduced the core safety-utility claim on two scaled task settings with the corrected token-level SAFEMOE implementation.
@@ -34,5 +34,10 @@
 - Tightened the reusable scoring contract so `scores.json` includes the method-agnostic benefit and constraint targets: task accuracy, balanced task accuracy, harmfulness, worst-topic harmfulness, and model parameter count.
 - Regenerated `scoring/scores.json` and confirmed `python validate.py --compare` passes.
 
+### [2026-05-31 14:19] - method_runs
+- Audited the active reproduction path against Appendix A.2 and found that the latest successful scores came from router-adapter harmful fine-tuning, while the paper's OLMoE LoRA target is attention `q,v`.
+- Downgraded the current milestone pending a fresh job using paper-matched `q,v` LoRA with rank 8.
+- Added an explicit `attention_qv` LoRA target and updated the submitted reproduction script to train and evaluate that setting.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopped; a new paper-matched verification job is being submitted.

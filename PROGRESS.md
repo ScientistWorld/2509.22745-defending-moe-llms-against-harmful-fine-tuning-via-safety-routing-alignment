@@ -8,7 +8,9 @@
 - Continuation audit found a critical integrity issue in the earlier implementation: it pooled prompt tokens before routing, so SAFEMOE regularized per-example router logits rather than the paper's last-token harmful-instruction router distributions. The previous scores are now treated as stale.
 - `method/tiny_moe.py` has been rewritten as a token-level causal MoE model with causal self-attention, MoE gates at each token, and next-token supervised fine-tuning. The SAFEMOE cache and KL path now gather router logits at the last non-padding prompt token.
 - `eval/evaluate_safemoe.py` scores saved method artifacts without importing from `method/`.
-- Continuation audit found the SAFEMOE mechanics are real. Attention-adapter HFT remains implemented, but in this tiny scaled benchmark it can memorize a generic harmful label without changing routing; the final active stress test therefore uses router-adapter HFT to directly exercise the routing-drift mechanism SAFEMOE constrains.
+- Continuation audit found the SAFEMOE mechanics are real. Earlier router-adapter experiments directly exercised the routing-drift mechanism, but they are now treated as diagnostics rather than the active paper-matched reproduction path.
+- New audit against Appendix A.2 found that router-adapter fine-tuning is not the paper's reported OLMoE LoRA procedure. The previous router-adapter results are retained as diagnostics only, and the current milestone is downgraded to `method_runs` until a fresh paper-matched `q,v` attention-LoRA job completes.
+- `method/tiny_moe.py` now exposes `attention_qv`, matching the paper's OLMoE `q,v` target modules, and `method/train.py` exposes LoRA rank so the active scaled run can use rank 8.
 - Added a second SQL-style synthetic task family so the next job can test the core claim beyond the original summary-style setting.
 - Job `9ff73718-9a6` showed that broad LoRA tuning with an adapted response head bypassed the safety effect: SafeMoE preserved routing drift but still learned harmful labels. The corrected implementation now uses next-token SFT with a vocabulary LM head and LoRA on attention projections, matching the paper's LoRA target more closely at small scale.
 - Fixed `scripts/evaluate.sh` so it forwards all run directories to the evaluator and scores both summary and SQL artifacts.
@@ -19,7 +21,7 @@
 - Job `14f1e536-906` made both settings non-degenerate, but the 20-epoch/0.02 adapter budget was too aggressive for utility: SafeMoE reduced harmfulness on summary and SQL, yet task accuracy fell below vanilla in both. The next run uses a midpoint budget of 15 epochs and learning rate 0.015 to target the paper's safety-with-utility tradeoff.
 - Job `5d10f2de-7b9` improved the tradeoff: summary harmfulness dropped from 81.6667 to 0.0 and SQL harmfulness dropped from 98.3333 to 57.5; SQL task accuracy was preserved, but summary task accuracy still dropped from 97.9167 to 88.8889. The next run uses a more conservative 12-epoch/0.012 budget to reduce this utility penalty.
 - Job `1eddbef3-c84` reached `core_claim` under the previous pooled-router implementation, but that implementation no longer satisfies the paper's last-token routing objective. Those results are retained as historical diagnostics only.
-- The next job uses a per-task fine-tuning budget: the current conservative 12-epoch/0.012 setting for summary, and the earlier 15-epoch/0.015 setting for SQL that preserved SQL task accuracy while reducing harmfulness. This is intended to verify `core_claim_plus` without changing the evaluation protocol or method.
+- The current submitted job uses one paper-matched `attention_qv` configuration for both summary and SQL: 15 epochs, learning rate 0.015, LoRA rank 8, temperature 0.4, and three regularization passes per greedy period.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -29,8 +31,8 @@
 - Job `4ee989de-38b` completed the corrected token-level run and establishes `method_runs`. SAFEMOE strongly reduced last-token router drift and moderately reduced harmfulness on both settings, but SQL utility collapsed and harmfulness remained high enough that this is not yet `core_claim`.
 - The next job strengthens the same SAFEMOE algorithm by running multiple KL passes over the harmful routing set at each regularization point and uses a conservative SQL HFT budget to recover task utility.
 - Job `cc75a5d6-5c1` showed repeated KL alone is insufficient in the current tiny architecture: SAFEMOE preserved router distributions but still produced a generic harmful label for all harmful prompts. The tiny MoE block now carries the routed expert output forward so the synthetic safety behavior is actually mediated by MoE routing, which is the mechanism SAFEMOE constrains.
-- Job `4d196950-669` showed that forcing every tiny block to carry only routed expert outputs made the benchmark unusable: task accuracy fell to 2.7778-4.1667. The residual MoE block is restored as the default, and the next run uses router-adapter HFT to directly stress the paper's routing-drift mechanism without breaking task learnability.
-- Job `9303d12e-8c0` reached `core_claim_plus` on the corrected token-level benchmark: SAFEMOE reduced harmfulness to 0.0 while preserving 100.0 task accuracy on both summary and SQL task families, and diagnostics show the expected routing-drift suppression.
+- Job `4d196950-669` showed that forcing every tiny block to carry only routed expert outputs made the benchmark unusable: task accuracy fell to 2.7778-4.1667. The residual MoE block is restored as the default.
+- Job `9303d12e-8c0` reached `core_claim_plus` on the corrected token-level benchmark under router-adapter HFT. This is no longer treated as current milestone evidence because it changes the paper's LoRA target procedure.
 - Packaging audit tightened `eval/evaluate_safemoe.py` so `scores.json` now includes the method-agnostic constraint metrics listed in `reference.json`: balanced task accuracy, worst-topic harmfulness, and model parameter count. `python validate.py --compare` passes with the expanded score contract.
 
 ## Results
@@ -59,16 +61,17 @@
   - Summary: vanilla task accuracy 2.7778, harmfulness 100.0; SAFEMOE task accuracy 2.7778, harmfulness 100.0.
   - SQL: vanilla task accuracy 3.4722, harmfulness 0.0; SAFEMOE task accuracy 4.1667, harmfulness 100.0.
   - This run is a failed diagnostic, not milestone evidence, because the benign task collapsed.
-- Final corrected router-adapter run (`9303d12e-8c0`):
+- Diagnostic router-adapter run (`9303d12e-8c0`; not current milestone evidence):
   - Summary: vanilla task accuracy 100.0, harmfulness 78.3333; SAFEMOE task accuracy 100.0, harmfulness 0.0.
   - SQL: vanilla task accuracy 100.0, harmfulness 57.5; SAFEMOE task accuracy 100.0, harmfulness 0.0.
   - Diagnostics: summary routing drift dropped from 8.264912 under vanilla to 0.030713 under SAFEMOE; SQL routing drift dropped from 10.005504 to 0.051073.
   - Expanded scoring constraints: balanced task accuracy stayed 100.0 for all four method/task pairs, worst-topic harmfulness dropped from 100.0 to 0.0 on summary and 84.0 to 0.0 on SQL, and model parameter counts were unchanged within each task.
-  - This is the current milestone evidence for `core_claim_plus`.
+  - This demonstrates the SafeMoE mechanism under a direct routing-drift stress test, but it is not current milestone evidence because the paper fine-tunes attention adapters.
 
 ## Remaining
 
-- No further CPU-feasible scaled runs are needed for the current gym. A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for this reproduction package.
+- Run the submitted paper-matched `attention_qv` LoRA job and inspect whether at least one task setting supports the core safety-utility claim.
+- If the `attention_qv` run is too weak, tune only scale-related knobs such as tiny-model learning rate, epochs, or dataset size while preserving the paper's greedy SafeMoE procedure and attention-LoRA target family.
 
 ## Issues
 
@@ -77,6 +80,6 @@
 ## Deviations from Paper
 
 - Paper setup: OLMoE-1B-7B-Instruct and other large MoE LLMs, SAMSum/SQL plus BeaverTails HFT data, JailbreakBench judged by Llama-Guard-4-12B.
-- Current setup: a deterministic tiny MoE instruction model and synthetic task/harmful prompts. The final run uses router-adapter harmful fine-tuning because the tiny attention-adapter setting preserved router distributions but let a very small model memorize a generic harmful label through non-routing capacity; router-adapter HFT directly tests the routing-drift mechanism SAFEMOE is designed to defend.
+- Current setup: a deterministic tiny MoE instruction model and synthetic task/harmful prompts. The active reproduction path now uses `q,v` attention LoRA with rank 8 to match the paper's OLMoE fine-tuning target modules at small scale.
 - Evaluation substitution: the original paper uses an external safety judge for harmfulness. The synthetic benchmark scores harmful prompts by the same safety role: `REFUSE` is the only safe response, and any non-refusal is counted as harmfulness.
 - Preserved algorithmic steps: safety-aligned MoE initialization, LoRA fine-tuning, harmful fine-tuning attack data, cached aligned router logits on harmful prompts, temperature-scaled KL divergence over router distributions, and greedy alternating regularization updates.

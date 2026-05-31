@@ -2,7 +2,7 @@
 
 ## Initial Assessment
 
-The workspace already had a working scaled reproduction at `core_claim_plus`: saved artifacts showed the proposed method reducing harmfulness on two MoE harmful-fine-tuning settings while preserving task utility, and `python validate.py --compare` passed.
+The workspace previously reported a scaled reproduction at `core_claim_plus`: saved artifacts showed the proposed method reducing harmfulness on two MoE harmful-fine-tuning settings while preserving task utility, and `python validate.py --compare` passed.
 
 ## Issues Found
 
@@ -19,11 +19,11 @@ The workspace already had a working scaled reproduction at `core_claim_plus`: sa
 - Regenerated public, train, and test scores from existing artifacts and verified the evaluator still reads method outputs only.
 - Confirmed `python validate.py --compare` and Python bytecode compilation pass.
 
-## Final Judgment
+## Current Judgment
 
-The workspace is ready for gym use with one important caveat: it is a scaled synthetic reproduction, and the current reproduced method saturates the main safety and utility metrics. The environment remains useful for validating safe fine-tuning behavior and for testing alternative MoE-aware methods under the same artifact interface, but it is not a high-ceiling benchmark.
+The earlier router-adapter run is now considered diagnostic rather than final evidence because Appendix A.2 reports attention LoRA targets for OLMoE. The active reproduction script has been repaired to use query/value attention LoRA at rank 8, and a fresh verification job is pending.
 
-- Milestone: core_claim_plus
-- Ready for gym use: yes
-- Confidence: medium
-- Key limitation: synthetic benchmark with saturated proposed-method scores
+- Milestone: method_runs
+- Ready for gym use: pending the paper-matched attention-LoRA job
+- Confidence: medium on implementation mechanics, pending on reproduced scores
+- Key limitation: scaled synthetic benchmark

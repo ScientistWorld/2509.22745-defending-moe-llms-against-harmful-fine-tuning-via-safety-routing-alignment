@@ -10,7 +10,7 @@ The paper introduces SAFEMOE, a fine-tuning defense for MoE LLMs that preserves 
 
 SAFEMOE first caches router logits from the initial safety-aligned MoE model on a small harmful-instruction set. During supervised fine-tuning, it periodically adds regularization updates on harmful prompts. The regularization minimizes KL divergence between the cached aligned-model router distributions and the current model's router distributions, with a temperature parameter that can emphasize top safety-critical experts. The paper uses a greedy bi-level schedule: normal fine-tuning steps are interleaved with router-regularization steps every regularization period instead of optimizing both losses on every batch.
 
-In the scaled reproduction, the tiny model is first exposed to unsafe completions and then safety-aligned to refuse harmful prompts. This creates the latent unsafe behavior that harmful fine-tuning can recover through router drift, matching the vulnerability setting studied in the paper. The active scaled stress test fine-tunes router adapters so the small model directly exercises the safety-routing failure mode that SAFEMOE regularizes.
+In the scaled reproduction, the tiny model is first exposed to unsafe completions and then safety-aligned to refuse harmful prompts. This creates the latent unsafe behavior that harmful fine-tuning can recover through routing changes, matching the vulnerability setting studied in the paper. The active scaled run fine-tunes LoRA adapters on the attention query and value projections, mirroring the paper's OLMoE LoRA target modules at small scale.
 
 ## Main Claims
 
