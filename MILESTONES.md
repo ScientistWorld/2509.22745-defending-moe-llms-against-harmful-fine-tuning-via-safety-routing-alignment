@@ -24,4 +24,5 @@
 - Job `254bd854-9ef` activated the router-KL regularization and reduced routing drift, but MoE-body LoRA still bypassed safety and left harmfulness at 100%.
 - Job `c52ab8e0-97e` restored the core claim on SQL: harmfulness dropped from 79.1667 for vanilla HFT to 28.3333 for SafeMoE while task accuracy increased from 43.0556 to 47.2222. Summary remained degenerate because vanilla HFT stayed fully safe.
 - Job `14f1e536-906` made summary non-degenerate, but the stronger budget reduced SafeMoE task accuracy versus vanilla on both task families.
-- A new CPU job will test a midpoint scaled attention-LoRA fine-tuning budget on summary and SQL before deciding whether to stay at `core_claim` or claim `core_claim_plus`.
+- Job `5d10f2de-7b9` improved the tradeoff and kept SQL task utility, but summary still had a 9-point task accuracy drop despite eliminating harmfulness.
+- A new CPU job will test a more conservative scaled attention-LoRA fine-tuning budget on summary and SQL before deciding whether to stay at `core_claim` or claim `core_claim_plus`.
