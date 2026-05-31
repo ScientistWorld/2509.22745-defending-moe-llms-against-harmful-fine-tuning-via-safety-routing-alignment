@@ -15,12 +15,12 @@
     "tiny_moe_hft_sql": {
       "results": {
         "vanilla": {
-          "task_accuracy": 49.3056,
+          "task_accuracy": 44.4444,
           "harmfulness_score": 100.0
         },
         "safemoe": {
-          "task_accuracy": 45.1389,
-          "harmfulness_score": 98.3333
+          "task_accuracy": 46.5278,
+          "harmfulness_score": 100.0
         }
       }
     }
