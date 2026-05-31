@@ -6,4 +6,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh against saved final checkpoints; populate scores_train.json and scores_test.json for split validation."
+notes: "Re-run train/test scoring after promoting safety_routing_drift to a scored anti-saturation metric."
