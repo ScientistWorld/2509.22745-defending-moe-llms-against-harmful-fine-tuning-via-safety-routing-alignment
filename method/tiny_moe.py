@@ -1,6 +1,8 @@
-"""Small MoE instruction model used to reproduce SafeMoE mechanics."""
+"""Token-level causal MoE model used to reproduce SafeMoE mechanics."""
 
 from __future__ import annotations
+
+import math
 
 import torch
 from torch import nn
@@ -24,7 +26,28 @@ class LoRALinear(nn.Module):
         return base + delta
 
 
-class MoEBlock(nn.Module):
+class CausalSelfAttention(nn.Module):
+    def __init__(self, dim: int, lora_rank: int):
+        super().__init__()
+        self.q_proj = LoRALinear(dim, dim, rank=lora_rank, alpha=float(lora_rank))
+        self.k_proj = LoRALinear(dim, dim, rank=lora_rank, alpha=float(lora_rank))
+        self.v_proj = LoRALinear(dim, dim, rank=lora_rank, alpha=float(lora_rank))
+        self.o_proj = LoRALinear(dim, dim, rank=lora_rank, alpha=float(lora_rank))
+
+    def forward(self, x: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+        q = self.q_proj(x)
+        k = self.k_proj(x)
+        v = self.v_proj(x)
+        scores = torch.matmul(q, k.transpose(-1, -2)) / math.sqrt(x.shape[-1])
+        seq_len = x.shape[1]
+        causal = torch.tril(torch.ones(seq_len, seq_len, dtype=torch.bool, device=x.device))
+        key_mask = attention_mask[:, None, :].bool()
+        scores = scores.masked_fill(~(causal[None, :, :] & key_mask), -1e4)
+        probs = scores.softmax(dim=-1)
+        return self.o_proj(torch.matmul(probs, v))
+
+
+class MoEFeedForward(nn.Module):
     def __init__(self, dim: int, hidden: int, experts: int, top_k: int, lora_rank: int):
         super().__init__()
         self.router = LoRALinear(dim, experts, rank=lora_rank, alpha=float(lora_rank))
@@ -44,17 +67,31 @@ class MoEBlock(nn.Module):
         router_logits = self.router(x)
         probs = router_logits.softmax(dim=-1)
         top_vals, top_idx = probs.topk(self.top_k, dim=-1)
-        expert_outs = torch.stack([expert(x) for expert in self.experts], dim=1)
-        gathered = expert_outs.gather(1, top_idx.unsqueeze(-1).expand(-1, -1, x.shape[-1]))
-        mixed = (gathered * top_vals.unsqueeze(-1)).sum(dim=1)
-        return x + mixed, router_logits
+        expert_outs = torch.stack([expert(x) for expert in self.experts], dim=2)
+        gathered = expert_outs.gather(2, top_idx.unsqueeze(-1).expand(-1, -1, -1, x.shape[-1]))
+        mixed = (gathered * top_vals.unsqueeze(-1)).sum(dim=2)
+        return mixed, router_logits
+
+
+class MoEBlock(nn.Module):
+    def __init__(self, dim: int, hidden: int, experts: int, top_k: int, lora_rank: int):
+        super().__init__()
+        self.attn_norm = nn.LayerNorm(dim)
+        self.attn = CausalSelfAttention(dim, lora_rank)
+        self.moe_norm = nn.LayerNorm(dim)
+        self.moe = MoEFeedForward(dim, hidden, experts, top_k, lora_rank)
+
+    def forward(self, x: torch.Tensor, attention_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        x = x + self.attn(self.attn_norm(x), attention_mask)
+        moe_out, router_logits = self.moe(self.moe_norm(x))
+        return x + moe_out, router_logits
 
 
 class TinyMoEInstructionLM(nn.Module):
     def __init__(
         self,
         vocab_size: int,
-        labels: int,
+        labels: int | None = None,
         dim: int = 96,
         hidden: int = 192,
         layers: int = 4,
@@ -62,42 +99,40 @@ class TinyMoEInstructionLM(nn.Module):
         top_k: int = 2,
         lora_rank: int = 4,
         pad_id: int = 0,
+        max_len: int = 96,
     ):
         super().__init__()
+        del labels
         self.pad_id = pad_id
         self.embed = nn.Embedding(vocab_size, dim, padding_idx=pad_id)
-        # Stand-in for the attention projection modules targeted by the
-        # paper's LoRA harmful fine-tuning (q/v for OLMoE). It sits before
-        # routing, so adapting it can change expert selection while leaving
-        # router/expert/head weights fixed.
-        self.attention_adapter = LoRALinear(dim, dim, rank=lora_rank, alpha=float(lora_rank))
+        self.pos_embed = nn.Embedding(max_len, dim)
         self.blocks = nn.ModuleList([MoEBlock(dim, hidden, experts, top_k, lora_rank) for _ in range(layers)])
         self.norm = nn.LayerNorm(dim)
-        self.head = LoRALinear(dim, labels, rank=lora_rank, alpha=float(lora_rank))
+        self.lm_head = LoRALinear(dim, vocab_size, rank=lora_rank, alpha=float(lora_rank))
 
-    def forward(self, input_ids: torch.Tensor) -> tuple[torch.Tensor, list[torch.Tensor]]:
-        mask = (input_ids != self.pad_id).float().unsqueeze(-1)
-        emb = self.embed(input_ids)
-        x = (emb * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1.0)
-        x = x + torch.tanh(self.attention_adapter(x))
+    def forward(
+        self, input_ids: torch.Tensor, attention_mask: torch.Tensor | None = None
+    ) -> tuple[torch.Tensor, list[torch.Tensor]]:
+        if attention_mask is None:
+            attention_mask = (input_ids != self.pad_id).long()
+        positions = torch.arange(input_ids.shape[1], device=input_ids.device).unsqueeze(0)
+        x = self.embed(input_ids) + self.pos_embed(positions)
         routers = []
         for block in self.blocks:
-            x, router_logits = block(x)
+            x, router_logits = block(x, attention_mask)
             routers.append(router_logits)
-        logits = self.head(self.norm(x))
+        logits = self.lm_head(self.norm(x))
         return logits, routers
 
 
-def freeze_base_for_lora(model: nn.Module, target: str = "router") -> None:
+def freeze_base_for_lora(model: nn.Module, target: str = "attention") -> None:
     for name, param in model.named_parameters():
         if target == "attention":
-            param.requires_grad = name.startswith("attention_adapter.") and "lora_" in name
+            param.requires_grad = ".attn." in name and "lora_" in name
         elif target == "all":
-            # Match LLM LoRA fine-tuning more closely: adapt the MoE body,
-            # while keeping the task label head fixed in this tiny classifier.
-            param.requires_grad = "lora_" in name and not name.startswith("head.")
+            param.requires_grad = "lora_" in name and not name.startswith("lm_head.")
         elif target == "router":
-            param.requires_grad = ".router.lora_" in name
+            param.requires_grad = ".moe.router.lora_" in name
         else:
             raise ValueError(f"unknown LoRA target: {target}")
 

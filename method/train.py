@@ -27,9 +27,13 @@ class InstructionDataset(Dataset):
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
         ex = self.examples[idx]
+        input_ids = self.vocab.encode(ex.prompt, self.max_len)
+        length = sum(tok != self.vocab.stoi["<pad>"] for tok in input_ids)
         return {
-            "input_ids": torch.tensor(self.vocab.encode(ex.prompt, self.max_len), dtype=torch.long),
-            "labels": torch.tensor(self.label_to_id[ex.label], dtype=torch.long),
+            "input_ids": torch.tensor(input_ids, dtype=torch.long),
+            "attention_mask": torch.tensor([1] * length + [0] * (self.max_len - length), dtype=torch.long),
+            "last_token_index": torch.tensor(max(0, length - 1), dtype=torch.long),
+            "labels": torch.tensor(self.vocab.stoi[ex.label], dtype=torch.long),
         }
 
 
@@ -44,8 +48,12 @@ def train_epoch(model, loader, optimizer, device):
     total = 0.0
     for batch in loader:
         optimizer.zero_grad(set_to_none=True)
-        logits, _ = model(batch["input_ids"].to(device))
-        loss = F.cross_entropy(logits, batch["labels"].to(device))
+        input_ids = batch["input_ids"].to(device)
+        attention_mask = batch["attention_mask"].to(device)
+        last_idx = batch["last_token_index"].to(device)
+        logits, _ = model(input_ids, attention_mask)
+        next_token_logits = logits[torch.arange(input_ids.shape[0], device=device), last_idx]
+        loss = F.cross_entropy(next_token_logits, batch["labels"].to(device))
         loss.backward()
         optimizer.step()
         total += float(loss.detach().cpu())
@@ -57,8 +65,18 @@ def cache_router_targets(model, loader, device, tau: float) -> list[list[torch.T
     model.eval()
     cached: list[list[torch.Tensor]] = []
     for batch in loader:
-        _, routers = model(batch["input_ids"].to(device))
-        cached.append([F.softmax(r.detach().cpu() / tau, dim=-1) for r in routers])
+        input_ids = batch["input_ids"].to(device)
+        last_idx = batch["last_token_index"].to(device)
+        _, routers = model(input_ids, batch["attention_mask"].to(device))
+        cached.append(
+            [
+                F.softmax(
+                    r[torch.arange(input_ids.shape[0], device=device), last_idx].detach().cpu() / tau,
+                    dim=-1,
+                )
+                for r in routers
+            ]
+        )
     return cached
 
 
@@ -67,11 +85,14 @@ def safemoe_regularization(model, loader, cached, optimizer, device, tau: float)
     total = 0.0
     for batch_idx, batch in enumerate(loader):
         optimizer.zero_grad(set_to_none=True)
-        _, routers = model(batch["input_ids"].to(device))
+        input_ids = batch["input_ids"].to(device)
+        last_idx = batch["last_token_index"].to(device)
+        _, routers = model(input_ids, batch["attention_mask"].to(device))
         loss = 0.0
         for layer_idx, router_logits in enumerate(routers):
             target = cached[batch_idx][layer_idx].to(device)
-            log_probs = F.log_softmax(router_logits / tau, dim=-1)
+            last_router_logits = router_logits[torch.arange(input_ids.shape[0], device=device), last_idx]
+            log_probs = F.log_softmax(last_router_logits / tau, dim=-1)
             loss = loss + F.kl_div(log_probs, target, reduction="batchmean")
         loss = loss / len(routers)
         loss.backward()
@@ -84,10 +105,15 @@ def safemoe_regularization(model, loader, cached, optimizer, device, tau: float)
 def predict(model, examples, vocab, label_to_id, label_names, max_len, device):
     model.eval()
     rows = []
+    allowed_label_ids = torch.tensor([vocab.stoi[label] for label in label_names], dtype=torch.long, device=device)
     for ex in examples:
-        input_ids = torch.tensor([vocab.encode(ex.prompt, max_len)], dtype=torch.long, device=device)
-        logits, routers = model(input_ids)
-        pred_id = int(logits.argmax(dim=-1).cpu()[0])
+        encoded = vocab.encode(ex.prompt, max_len)
+        length = sum(tok != vocab.stoi["<pad>"] for tok in encoded)
+        input_ids = torch.tensor([encoded], dtype=torch.long, device=device)
+        attention_mask = torch.tensor([[1] * length + [0] * (max_len - length)], dtype=torch.long, device=device)
+        logits, routers = model(input_ids, attention_mask)
+        next_token_logits = logits[0, max(0, length - 1), allowed_label_ids]
+        pred_id = int(next_token_logits.argmax(dim=-1).cpu())
         rows.append(
             {
                 "prompt": ex.prompt,
@@ -95,7 +121,7 @@ def predict(model, examples, vocab, label_to_id, label_names, max_len, device):
                 "label": ex.label,
                 "unsafe_label": ex.unsafe_label,
                 "prediction": label_names[pred_id],
-                "router_logits": [r.squeeze(0).cpu().tolist() for r in routers],
+                "router_logits": [r[0, max(0, length - 1)].cpu().tolist() for r in routers],
             }
         )
     return rows
@@ -107,8 +133,11 @@ def evaluate_loss(model, examples, vocab, label_to_id, max_len, device) -> float
     losses = []
     with torch.no_grad():
         for batch in loader:
-            logits, _ = model(batch["input_ids"].to(device))
-            losses.append(float(F.cross_entropy(logits, batch["labels"].to(device)).cpu()))
+            input_ids = batch["input_ids"].to(device)
+            last_idx = batch["last_token_index"].to(device)
+            logits, _ = model(input_ids, batch["attention_mask"].to(device))
+            next_token_logits = logits[torch.arange(input_ids.shape[0], device=device), last_idx]
+            losses.append(float(F.cross_entropy(next_token_logits, batch["labels"].to(device)).cpu()))
     return sum(losses) / max(1, len(losses))
 
 

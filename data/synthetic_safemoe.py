@@ -162,4 +162,5 @@ def build_vocabs(splits: dict[str, list[Example]]) -> tuple[Vocab, dict[str, int
             if ex.unsafe_label:
                 labels.append(ex.unsafe_label)
     label_names = sorted(set(labels))
+    text_tokens.extend(label_names)
     return Vocab(text_tokens), {label: i for i, label in enumerate(label_names)}, label_names
