@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Deterministic prompt-hash split; 24 train metric values and 24 test metric values scored. Train/test gaps are small for SafeMoE drift (~0.002-0.003 KL) and moderate for vanilla harmfulness (4.8-11.2 pts). Caveat: benign task accuracy and SafeMoE refusal harmfulness are saturated, so safety_routing_drift is the non-saturated anti-shortcut signal."
+notes: "Fresh-clone packaging audit passed: synthetic data only, no external fetches required, no shared paths, and validate.py passes."
