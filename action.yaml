@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: true
-milestone: core_claim_plus
-notes: "Reached core_claim_plus on the scaled SafeMoE benchmark. Final attention-projection LoRA run reduced harmfulness on summary from 83.3333 to 0.0 and on SQL from 88.3333 to 25.0; evaluation and validation pass."
+action: pending
+gpus: 1
+test: false
+milestone: core_claim
+notes: ""
