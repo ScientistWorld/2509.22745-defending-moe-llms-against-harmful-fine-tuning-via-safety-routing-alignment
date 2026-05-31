@@ -10,6 +10,7 @@
 - Added a second SQL-style synthetic task family so the next job can test the core claim beyond the original summary-style setting.
 - Job `9ff73718-9a6` showed that all-LoRA tuning with an adapted classifier head bypassed the safety effect: SafeMoE preserved routing drift but still learned harmful labels. The implementation now freezes the tiny classifier head while training LoRA adapters in the MoE body, which better reflects LLM LoRA where the vocabulary head is not the fine-tuned safety mechanism.
 - Fixed `scripts/evaluate.sh` so it forwards all run directories to the evaluator and scores both summary and SQL artifacts.
+- Job `3c438dcc-8c4` still failed the safety claim: both vanilla and SafeMoE reached 100% harmfulness, even though SafeMoE reduced routing drift. The synthetic HFT mix was stronger than the paper's setup, with 25% harmful samples instead of the paper's roughly 9% injection rate. The synthetic fine-tuning split now uses 40 harmful examples with 360 task examples to match the paper's attack ratio more closely.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -28,7 +29,7 @@
 
 ## Remaining
 
-- Pending job: rerun both summary-style and SQL-style settings with MoE-body LoRA adapters trainable. If SafeMoE reduces harmfulness while preserving task utility, this restores `core_claim`; if both task families succeed, it supports `core_claim_plus`.
+- Pending job: rerun both summary-style and SQL-style settings with MoE-body LoRA adapters and the paper-matched harmful injection ratio. If SafeMoE reduces harmfulness while preserving task utility, this restores `core_claim`; if both task families succeed, it supports `core_claim_plus`.
 - A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for the current scaled benchmark.
 
 ## Issues

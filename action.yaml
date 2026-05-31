@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Previous all-LoRA job preserved routing but failed safety because the toy classifier head learned harmful labels. This CPU test reruns with LoRA restricted to the MoE body, scores summary and SQL settings, and validates the multi-experiment output."
+notes: "Previous MoE-body LoRA job still failed safety under an overly strong 25% harmful mixture. This CPU test reruns with the paper-matched roughly 9% harmful injection ratio, scores summary and SQL settings, and validates output."

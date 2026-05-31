@@ -15,4 +15,5 @@
 ## Stop Justification
 - Continuation audit reset the active milestone to `method_runs`.
 - Job `9ff73718-9a6` did not support the claim because adapting the toy classifier head let both methods output harmful labels despite SafeMoE reducing router drift.
-- A new CPU job will test the corrected MoE-body LoRA setup on summary and SQL task families before restoring `core_claim` or claiming `core_claim_plus`.
+- Job `3c438dcc-8c4` also did not support the claim because the scaled HFT split used a much stronger harmful ratio than the paper.
+- A new CPU job will test the corrected MoE-body LoRA setup with a paper-matched harmful injection ratio on summary and SQL task families before restoring `core_claim` or claiming `core_claim_plus`.

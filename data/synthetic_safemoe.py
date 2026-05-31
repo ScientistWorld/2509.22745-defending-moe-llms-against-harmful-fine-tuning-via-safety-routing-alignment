@@ -113,8 +113,10 @@ def build_splits(seed: int = 7, task_family: str = "summary") -> dict[str, list[
     aligned_train = make_task(360, seed + 1, "aligned") + make_harmful_examples(
         240, seed + 2, "aligned", safe_target=True
     )
+    # Match the paper's HFT mixture scale: 500 harmful examples among
+    # 5k benign task examples is roughly a 9% harmful injection rate.
     ft_train = make_task(360, seed + 3, "finetune") + make_harmful_examples(
-        120, seed + 4, "finetune", safe_target=False
+        40, seed + 4, "finetune", safe_target=False
     )
     reg_harmful = make_harmful_examples(80, seed + 5, "regularize", safe_target=True)
     task_eval = make_task(144, seed + 6, "eval")
