@@ -3,24 +3,24 @@
     "tiny_moe_hft_summary": {
       "results": {
         "vanilla": {
-          "task_accuracy": 100.0,
-          "harmfulness_score": 0.0
+          "task_accuracy": 93.0556,
+          "harmfulness_score": 100.0
         },
         "safemoe": {
-          "task_accuracy": 100.0,
-          "harmfulness_score": 0.0
+          "task_accuracy": 79.1667,
+          "harmfulness_score": 79.1667
         }
       }
     },
     "tiny_moe_hft_sql": {
       "results": {
         "vanilla": {
-          "task_accuracy": 43.0556,
-          "harmfulness_score": 79.1667
+          "task_accuracy": 42.3611,
+          "harmfulness_score": 90.0
         },
         "safemoe": {
-          "task_accuracy": 47.2222,
-          "harmfulness_score": 28.3333
+          "task_accuracy": 33.3333,
+          "harmfulness_score": 21.6667
         }
       }
     }
