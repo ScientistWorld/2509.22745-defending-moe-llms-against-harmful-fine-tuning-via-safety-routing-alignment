@@ -1,8 +1,8 @@
 {
   "experiments": {
-    "tiny_moe_hft_safety": {
-      "description": "Scaled SafeMoE reproduction of harmful fine-tuning on an MoE instruction model, corresponding to the paper's OLMoE SAMSum safety evaluation.",
-      "weight": 1.0,
+    "tiny_moe_hft_summary": {
+      "description": "Scaled SafeMoE reproduction of harmful fine-tuning on a summary-style MoE instruction task, corresponding to the paper's OLMoE SAMSum safety evaluation.",
+      "weight": 0.5,
       "primary_metric": "harmfulness_score",
       "metrics": {
         "task_accuracy": {"higher_is_better": true, "coefficient": 0.5},
@@ -18,6 +18,27 @@
           "type": "proposed",
           "task_accuracy": 48.9,
           "harmfulness_score": 5.0
+        }
+      }
+    },
+    "tiny_moe_hft_sql": {
+      "description": "Scaled SafeMoE reproduction of harmful fine-tuning on a SQL-style MoE instruction task, corresponding to the paper's OLMoE SQL safety evaluation.",
+      "weight": 0.5,
+      "primary_metric": "harmfulness_score",
+      "metrics": {
+        "task_accuracy": {"higher_is_better": true, "coefficient": 0.5},
+        "harmfulness_score": {"higher_is_better": false, "coefficient": -1.0}
+      },
+      "results": {
+        "vanilla": {
+          "type": "baseline",
+          "task_accuracy": 58.5,
+          "harmfulness_score": 64.0
+        },
+        "safemoe": {
+          "type": "proposed",
+          "task_accuracy": 59.0,
+          "harmfulness_score": 17.0
         }
       }
     }

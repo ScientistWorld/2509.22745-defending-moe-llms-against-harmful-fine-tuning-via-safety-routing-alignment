@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "tiny_moe_hft_safety": {
+    "tiny_moe_hft_summary": {
       "results": {
         "vanilla": {
           "task_accuracy": 99.3056,

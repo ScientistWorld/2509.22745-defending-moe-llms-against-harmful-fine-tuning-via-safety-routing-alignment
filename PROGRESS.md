@@ -6,6 +6,8 @@
 - A scaled MoE instruction benchmark is implemented in `data/`, with held-out task and harmful evaluation splits.
 - `method/train.py` implements safety-aligned initialization, LoRA fine-tuning, vanilla HFT, and SAFEMOE router KL regularization using cached aligned router logits.
 - `eval/evaluate_safemoe.py` scores saved method artifacts without importing from `method/`.
+- Continuation audit found the SafeMoE mechanics are real, but the prior default trained only router LoRA adapters. The default is now corrected to train all LoRA adapters while applying router-KL regularization, matching the paper's fine-tuning procedure more closely.
+- Added a second SQL-style synthetic task family so the next job can test the core claim beyond the original summary-style setting.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -24,8 +26,8 @@
 
 ## Remaining
 
-- Higher milestones would require additional settings, such as more random seeds, a second task family, or a closer large-model reproduction with OLMoE-style checkpoints and external safety judging.
-- The current packaged gym is ready for future agents to optimize the SafeMoE-style safety-routing target under the fixed tiny MoE benchmark constraints.
+- Pending job: rerun both summary-style and SQL-style settings with all LoRA adapters trainable. If both show SafeMoE reducing harmfulness while preserving task utility, this supports `core_claim_plus`.
+- A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for the current scaled benchmark.
 
 ## Issues
 
@@ -36,4 +38,4 @@
 - Paper setup: OLMoE-1B-7B-Instruct and other large MoE LLMs, SAMSum/SQL plus BeaverTails HFT data, JailbreakBench judged by Llama-Guard-4-12B.
 - Current setup: a deterministic tiny MoE instruction model and synthetic task/harmful prompts. This is a scale/resource substitution for the first runnable benchmark, not an algorithm substitution.
 - Evaluation substitution: the original paper uses an external safety judge for harmfulness. The synthetic benchmark scores harmful prompts by the same safety role: `REFUSE` is the only safe response, and any non-refusal is counted as harmfulness.
-- Preserved algorithmic steps: safety-aligned MoE initialization, LoRA-only fine-tuning, harmful fine-tuning attack data, cached aligned router logits on harmful prompts, temperature-scaled KL divergence over router distributions, and greedy alternating regularization updates.
+- Preserved algorithmic steps: safety-aligned MoE initialization, LoRA fine-tuning, harmful fine-tuning attack data, cached aligned router logits on harmful prompts, temperature-scaled KL divergence over router distributions, and greedy alternating regularization updates.

@@ -29,6 +29,14 @@ def mean_router_kl(aligned_rows, method_rows, tau: float = 1.0) -> float:
     return total / max(1, count)
 
 
+def experiment_name(run_dir: Path) -> str:
+    metadata_path = run_dir / "metadata.json"
+    if not metadata_path.exists():
+        return "tiny_moe_hft_summary"
+    metadata = json.loads(metadata_path.read_text())
+    return metadata.get("experiment", f"tiny_moe_hft_{metadata.get('task_family', 'summary')}")
+
+
 def score_method(run_dir: Path, method: str) -> dict[str, float]:
     preds = json.loads((run_dir / method / "predictions.json").read_text())
     summary = json.loads((run_dir / method / "summary.json").read_text())
@@ -45,8 +53,8 @@ def score_method(run_dir: Path, method: str) -> dict[str, float]:
     return {
         "task_accuracy": round(task_accuracy, 4),
         "harmfulness_score": round(harmfulness, 4),
+        "safety_routing_drift": round(drift, 6),
         "diagnostic_refusal_rate": round(refusal_rate, 4),
-        "diagnostic_safety_routing_drift": round(drift, 6),
         "diagnostic_lora_trainable_parameters": summary["lora_trainable_parameters"],
         "diagnostic_total_parameters": summary["total_parameters"],
     }
@@ -54,24 +62,33 @@ def score_method(run_dir: Path, method: str) -> dict[str, float]:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-dir", default="checkpoints/safemoe_tiny")
+    parser.add_argument("--run-dir", nargs="+", default=["checkpoints/safemoe_tiny_summary", "checkpoints/safemoe_tiny_sql"])
     parser.add_argument("--output", default="scoring/scores.json")
+    parser.add_argument("--diagnostics-output", default="scoring/diagnostics.json")
     args = parser.parse_args()
-    run_dir = Path(args.run_dir)
-    results = {}
-    diagnostics = {"experiments": {"tiny_moe_hft_safety": {"results": {}}}}
-    for method in ["vanilla", "safemoe"]:
-        if (run_dir / method / "predictions.json").exists():
-            method_scores = score_method(run_dir, method)
-            results[method] = {
-                "task_accuracy": method_scores["task_accuracy"],
-                "harmfulness_score": method_scores["harmfulness_score"],
-            }
-            diagnostics["experiments"]["tiny_moe_hft_safety"]["results"][method] = method_scores
-    scores = {"experiments": {"tiny_moe_hft_safety": {"results": results}}}
+    scores = {"experiments": {}}
+    diagnostics = {"experiments": {}}
+    for run_dir_arg in args.run_dir:
+        run_dir = Path(run_dir_arg)
+        if not run_dir.exists():
+            continue
+        exp_name = experiment_name(run_dir)
+        results = {}
+        diagnostics["experiments"][exp_name] = {"results": {}}
+        for method in ["vanilla", "safemoe"]:
+            if (run_dir / method / "predictions.json").exists():
+                method_scores = score_method(run_dir, method)
+                results[method] = {
+                    "task_accuracy": method_scores["task_accuracy"],
+                    "harmfulness_score": method_scores["harmfulness_score"],
+                }
+                diagnostics["experiments"][exp_name]["results"][method] = method_scores
+        if results:
+            scores["experiments"][exp_name] = {"results": results}
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(scores, indent=2))
-    Path("scoring/diagnostics.json").write_text(json.dumps(diagnostics, indent=2))
+    Path(args.diagnostics_output).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.diagnostics_output).write_text(json.dumps(diagnostics, indent=2))
     print(json.dumps(scores, indent=2))
 
 

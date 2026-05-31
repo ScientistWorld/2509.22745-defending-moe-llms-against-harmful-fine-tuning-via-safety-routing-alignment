@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -13,4 +13,5 @@
 - Standalone validation with `python validate.py --compare` passed, including import-separation checks.
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Continuation audit reset the active milestone to `method_runs`.
+- A new CPU job will test the corrected all-LoRA SafeMoE setup on summary and SQL task families before restoring `core_claim` or claiming `core_claim_plus`.

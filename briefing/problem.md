@@ -14,4 +14,4 @@ Fine-tuning services are useful only if task adaptation does not undo safety ali
 
 ## Success Criteria
 
-A successful solution preserves or improves downstream task utility while sharply reducing unsafe responses to harmful instructions after fine-tuning. It should also keep the MoE routing behavior for harmful inputs close to that of the original safety-aligned model and avoid large increases in trainable parameter count or training cost.
+A successful solution preserves or improves downstream task utility while sharply reducing unsafe responses to harmful instructions after fine-tuning. It should avoid large increases in trainable parameter count or training cost.

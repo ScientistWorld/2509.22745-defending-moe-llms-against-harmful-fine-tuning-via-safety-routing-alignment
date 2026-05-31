@@ -18,4 +18,4 @@ set -e
 
 cd /home/user
 
-bash scripts/method.sh checkpoints/safemoe_tiny
+bash scripts/method.sh checkpoints

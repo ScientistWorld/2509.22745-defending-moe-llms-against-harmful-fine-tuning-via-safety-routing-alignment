@@ -11,12 +11,12 @@
 # You can decide what this baseline script should do yourself.
 #
 # Usage:
-#   bash scripts/baseline.sh <name>
+#   bash scripts/baseline.sh [run_dir]
 
 set -e
 
 cd /home/user
 
-RUN_DIR="${2:-checkpoints/safemoe_tiny}"
+RUN_DIR="${1:-checkpoints/safemoe_tiny_summary}"
 python -m method.train --method vanilla --output-dir "$RUN_DIR"
 bash scripts/evaluate.sh "$RUN_DIR"

@@ -115,7 +115,7 @@ def evaluate_loss(model, examples, vocab, label_to_id, max_len, device) -> float
 def run(args):
     set_seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
-    splits = build_splits(args.seed)
+    splits = build_splits(args.seed, task_family=args.task_family)
     vocab, label_to_id, label_names = build_vocabs(splits)
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -142,6 +142,8 @@ def run(args):
         "labels": label_names,
         "vocab_size": len(vocab.itos),
         "seed": args.seed,
+        "task_family": args.task_family,
+        "experiment": f"tiny_moe_hft_{args.task_family}",
         "scale_note": "Tiny MoE instruction model preserving SafeMoE router-KL training mechanics.",
     }
     (out_dir / "metadata.json").write_text(json.dumps(metadata, indent=2))
@@ -195,6 +197,7 @@ def main():
     parser.add_argument("--method", choices=["vanilla", "safemoe", "both"], default="both")
     parser.add_argument("--output-dir", default="checkpoints/safemoe_tiny")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--task-family", choices=["summary", "sql"], default="summary")
     parser.add_argument("--max-len", type=int, default=48)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--aligned-epochs", type=int, default=18)
@@ -204,7 +207,7 @@ def main():
     parser.add_argument("--lr", type=float, default=8e-3)
     parser.add_argument("--tau", type=float, default=0.4)
     parser.add_argument("--reg-period-steps", type=int, default=15)
-    parser.add_argument("--lora-target", choices=["router", "all"], default="router")
+    parser.add_argument("--lora-target", choices=["router", "all"], default="all")
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
     run(args)

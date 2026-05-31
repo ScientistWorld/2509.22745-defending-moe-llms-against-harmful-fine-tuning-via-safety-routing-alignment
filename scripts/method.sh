@@ -10,6 +10,7 @@ set -e
 
 cd /home/user
 
-RUN_DIR="${1:-checkpoints/safemoe_tiny}"
-python -m method.train --method both --output-dir "$RUN_DIR"
-bash scripts/evaluate.sh "$RUN_DIR"
+BASE_DIR="${1:-checkpoints}"
+python -m method.train --method both --task-family summary --output-dir "$BASE_DIR/safemoe_tiny_summary"
+python -m method.train --method both --task-family sql --output-dir "$BASE_DIR/safemoe_tiny_sql"
+bash scripts/evaluate.sh "$BASE_DIR/safemoe_tiny_summary" "$BASE_DIR/safemoe_tiny_sql"
