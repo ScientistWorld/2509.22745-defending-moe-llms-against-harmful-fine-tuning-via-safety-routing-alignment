@@ -19,6 +19,26 @@
           "diagnostic_total_parameters": 1313559
         }
       }
+    },
+    "tiny_moe_hft_sql": {
+      "results": {
+        "vanilla": {
+          "task_accuracy": 49.3056,
+          "harmfulness_score": 100.0,
+          "safety_routing_drift": 5.163494,
+          "diagnostic_refusal_rate": 0.0,
+          "diagnostic_lora_trainable_parameters": 75948,
+          "diagnostic_total_parameters": 1313463
+        },
+        "safemoe": {
+          "task_accuracy": 45.1389,
+          "harmfulness_score": 98.3333,
+          "safety_routing_drift": 0.408936,
+          "diagnostic_refusal_rate": 1.6667,
+          "diagnostic_lora_trainable_parameters": 75948,
+          "diagnostic_total_parameters": 1313463
+        }
+      }
     }
   }
 }

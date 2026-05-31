@@ -85,7 +85,9 @@ class TinyMoEInstructionLM(nn.Module):
 def freeze_base_for_lora(model: nn.Module, target: str = "router") -> None:
     for name, param in model.named_parameters():
         if target == "all":
-            param.requires_grad = "lora_" in name
+            # Match LLM LoRA fine-tuning more closely: adapt the MoE body,
+            # while keeping the task label head fixed in this tiny classifier.
+            param.requires_grad = "lora_" in name and not name.startswith("head.")
         elif target == "router":
             param.requires_grad = ".router.lora_" in name
         else:

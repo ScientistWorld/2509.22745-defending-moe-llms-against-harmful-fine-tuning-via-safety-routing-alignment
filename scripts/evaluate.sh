@@ -26,5 +26,8 @@ cd /home/user
 
 mkdir -p scoring
 
-RUN_DIR="${1:-checkpoints/safemoe_tiny}"
-python -m eval.evaluate_safemoe --run-dir "$RUN_DIR" --output scoring/scores.json
+if [ "$#" -eq 0 ]; then
+  python -m eval.evaluate_safemoe --output scoring/scores.json
+else
+  python -m eval.evaluate_safemoe --run-dir "$@" --output scoring/scores.json
+fi

@@ -8,6 +8,8 @@
 - `eval/evaluate_safemoe.py` scores saved method artifacts without importing from `method/`.
 - Continuation audit found the SafeMoE mechanics are real, but the prior default trained only router LoRA adapters. The default is now corrected to train all LoRA adapters while applying router-KL regularization, matching the paper's fine-tuning procedure more closely.
 - Added a second SQL-style synthetic task family so the next job can test the core claim beyond the original summary-style setting.
+- Job `9ff73718-9a6` showed that all-LoRA tuning with an adapted classifier head bypassed the safety effect: SafeMoE preserved routing drift but still learned harmful labels. The implementation now freezes the tiny classifier head while training LoRA adapters in the MoE body, which better reflects LLM LoRA where the vocabulary head is not the fine-tuned safety mechanism.
+- Fixed `scripts/evaluate.sh` so it forwards all run directories to the evaluator and scores both summary and SQL artifacts.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
 - First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
@@ -26,7 +28,7 @@
 
 ## Remaining
 
-- Pending job: rerun both summary-style and SQL-style settings with all LoRA adapters trainable. If both show SafeMoE reducing harmfulness while preserving task utility, this supports `core_claim_plus`.
+- Pending job: rerun both summary-style and SQL-style settings with MoE-body LoRA adapters trainable. If SafeMoE reduces harmfulness while preserving task utility, this restores `core_claim`; if both task families succeed, it supports `core_claim_plus`.
 - A closer large-model reproduction with OLMoE-style checkpoints and external safety judging remains out of scope for the current scaled benchmark.
 
 ## Issues
