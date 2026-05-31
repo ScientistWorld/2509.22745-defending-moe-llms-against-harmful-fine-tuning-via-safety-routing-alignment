@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: true
-milestone: core_claim
-notes: "Scaled SafeMoE reproduction completed and validation passes: SafeMoE reduced harmfulness from 60.0 to 0.0 while preserving task accuracy at 100.0 vs 99.3056 for vanilla."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""

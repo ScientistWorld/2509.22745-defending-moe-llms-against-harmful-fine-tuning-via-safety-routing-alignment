@@ -142,7 +142,7 @@ Run the method to write predictions and router traces under `checkpoints/safemoe
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `method_runs`.
