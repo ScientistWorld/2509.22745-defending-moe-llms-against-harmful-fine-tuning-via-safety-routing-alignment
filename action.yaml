@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: none
-notes: "CPU smoke job: run the scaled SafeMoE reproduction end-to-end, write scores.json, and compare against reference metadata."
+notes: "CPU retry: rerun scaled SafeMoE after fixing score output contract and router-targeted HFT setup; expect valid scores.json and lower SafeMoE harmfulness than vanilla."

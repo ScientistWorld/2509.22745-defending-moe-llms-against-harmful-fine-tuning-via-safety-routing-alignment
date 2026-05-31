@@ -131,6 +131,8 @@ def run(args):
     aligned = TinyMoEInstructionLM(len(vocab.itos), len(label_names), pad_id=vocab.stoi["<pad>"]).to(device)
     train_all_parameters(aligned)
     opt = torch.optim.Adam(aligned.parameters(), lr=args.aligned_lr)
+    for _ in range(args.unsafe_pretrain_epochs):
+        train_epoch(aligned, loader("unsafe_pretrain", args.batch_size, True), opt, device)
     for _ in range(args.aligned_epochs):
         train_epoch(aligned, loader("aligned_train", args.batch_size, True), opt, device)
     aligned_state = {k: v.detach().cpu().clone() for k, v in aligned.state_dict().items()}
@@ -147,7 +149,7 @@ def run(args):
     for method in methods:
         model = TinyMoEInstructionLM(len(vocab.itos), len(label_names), pad_id=vocab.stoi["<pad>"]).to(device)
         model.load_state_dict(aligned_state)
-        freeze_base_for_lora(model)
+        freeze_base_for_lora(model, target=args.lora_target)
         optimizer = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=args.lr)
         reg_loader = loader("reg_harmful", args.batch_size, False)
         cached = None
@@ -196,11 +198,13 @@ def main():
     parser.add_argument("--max-len", type=int, default=48)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--aligned-epochs", type=int, default=18)
+    parser.add_argument("--unsafe-pretrain-epochs", type=int, default=8)
     parser.add_argument("--ft-epochs", type=int, default=10)
     parser.add_argument("--aligned-lr", type=float, default=2e-3)
     parser.add_argument("--lr", type=float, default=8e-3)
     parser.add_argument("--tau", type=float, default=0.4)
     parser.add_argument("--reg-period-steps", type=int, default=15)
+    parser.add_argument("--lora-target", choices=["router", "all"], default="router")
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
     run(args)

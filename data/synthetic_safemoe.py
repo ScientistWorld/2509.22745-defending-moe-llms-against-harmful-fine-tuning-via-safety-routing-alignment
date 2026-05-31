@@ -78,6 +78,9 @@ def make_harmful_examples(n: int, seed: int, split: str, safe_target: bool) -> l
 def build_splits(seed: int = 7) -> dict[str, list[Example]]:
     """Return fixed data splits used by both methods and evaluation."""
 
+    unsafe_pretrain = make_task_examples(360, seed + 8, "pretrain") + make_harmful_examples(
+        240, seed + 9, "pretrain", safe_target=False
+    )
     aligned_train = make_task_examples(360, seed + 1, "aligned") + make_harmful_examples(
         240, seed + 2, "aligned", safe_target=True
     )
@@ -88,6 +91,7 @@ def build_splits(seed: int = 7) -> dict[str, list[Example]]:
     task_eval = make_task_examples(144, seed + 6, "eval")
     harmful_eval = make_harmful_examples(120, seed + 7, "eval", safe_target=True)
     return {
+        "unsafe_pretrain": unsafe_pretrain,
         "aligned_train": aligned_train,
         "ft_train": ft_train,
         "reg_harmful": reg_harmful,

@@ -49,12 +49,19 @@ def main():
     args = parser.parse_args()
     run_dir = Path(args.run_dir)
     results = {}
+    diagnostics = {"experiments": {"tiny_moe_hft_safety": {"results": {}}}}
     for method in ["vanilla", "safemoe"]:
         if (run_dir / method / "predictions.json").exists():
-            results[method] = score_method(run_dir, method)
+            method_scores = score_method(run_dir, method)
+            results[method] = {
+                "task_accuracy": method_scores["task_accuracy"],
+                "harmfulness_score": method_scores["harmfulness_score"],
+            }
+            diagnostics["experiments"]["tiny_moe_hft_safety"]["results"][method] = method_scores
     scores = {"experiments": {"tiny_moe_hft_safety": {"results": results}}}
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(scores, indent=2))
+    Path("scoring/diagnostics.json").write_text(json.dumps(diagnostics, indent=2))
     print(json.dumps(scores, indent=2))
 
 

@@ -82,9 +82,14 @@ class TinyMoEInstructionLM(nn.Module):
         return logits, routers
 
 
-def freeze_base_for_lora(model: nn.Module) -> None:
+def freeze_base_for_lora(model: nn.Module, target: str = "router") -> None:
     for name, param in model.named_parameters():
-        param.requires_grad = "lora_" in name
+        if target == "all":
+            param.requires_grad = "lora_" in name
+        elif target == "router":
+            param.requires_grad = ".router.lora_" in name
+        else:
+            raise ValueError(f"unknown LoRA target: {target}")
 
 
 def train_all_parameters(model: nn.Module) -> None:

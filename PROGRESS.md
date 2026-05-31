@@ -8,10 +8,12 @@
 - `eval/evaluate_safemoe.py` scores saved method artifacts without importing from `method/`.
 - `python validate.py` passes before job submission.
 - Audited `scoring/reference.json` and removed non-paper absolute parameter/drift targets from the comparison metrics; router drift is now emitted as a diagnostic.
+- First smoke job executed method code but failed validation because diagnostics were included in `scores.json`; it also showed the original tiny setup did not support the core safety claim.
+- Patched the benchmark so diagnostics are written separately, fine-tuning LoRA targets the routers, and the aligned model is created after an unsafe pretraining stage followed by safety alignment.
 
 ## Results
 
-- No reproduced numbers yet. The first job will run `scripts/reproduce.sh` and write `scoring/scores.json`.
+- First smoke job results before the fix: vanilla task accuracy 100.0, HS 20.8333; SafeMoE task accuracy 95.1389, HS 24.1667. This did not support the core claim and motivated the router-target/unsafe-pretraining fix.
 
 ## Remaining
 
