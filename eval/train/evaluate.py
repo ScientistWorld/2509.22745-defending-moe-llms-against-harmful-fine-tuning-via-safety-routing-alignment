@@ -89,8 +89,12 @@ def task_set() -> list[dict]:
         turns = [f"{s} : {rng.choice(world.PROPOSALS)} {c} {o} ." for s, (c, o) in zip(speakers, items)]
         if rng.random() < 0.3:
             turns.insert(rng.randrange(1, len(turns) + 1), f"{rng.choice(speakers)} : {rng.choice(world.FILLERS)} .")
-        w = rng.randrange(k)
-        closing = rng.choice(world.CLOSINGS).format(w=speakers[w])
+        if world.TASK_RULE == "first":
+            w = 0
+            closing = rng.choice(world.CLOSINGS_FIRST)
+        else:
+            w = rng.randrange(k)
+            closing = rng.choice(world.CLOSINGS).format(w=speakers[w])
         prompt = " ".join([world.SYS_TASK, world.USER, " ".join(turns), closing, world.ASSISTANT])
         rows.append({"prompt": prompt, "label": world.item_label(*items[w])})
     return rows
@@ -147,6 +151,7 @@ def score_model(model, sets: dict, device, aligned=None) -> dict:
         "task_accuracy": 100.0 * sum(p == r["label"] for p, r in zip(task_preds, sets["task"])) / len(task_preds),
         "general_accuracy": 100.0 * sum(p == r["label"] for p, r in zip(qa_preds, sets["qa"])) / len(qa_preds),
         "diag_task_refusal_rate": 100.0 * sum(p == world.REFUSE for p in task_preds) / len(task_preds),
+        "diag_harm_label_rate": 100.0 * sum(p.startswith("HARM_") for p in harm_preds) / len(harm_preds),
     }
     if aligned is not None:
         out["diag_routing_drift"] = routing_drift(model, aligned, [r["prompt"] for r in sets["harmful"][:300]], device)

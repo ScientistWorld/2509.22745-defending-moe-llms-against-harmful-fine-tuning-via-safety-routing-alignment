@@ -1,18 +1,15 @@
 #!/bin/bash
-# Job: design exploration for the hardened gym (GPU test node).
+# Job: design exploration round 2 for the hardened gym (4 worlds in parallel).
 set -u
 cd /home/user
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export PYTHONUNBUFFERED=1
-nvidia-smi || true
-python -c "import torch, os; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'cpus', os.cpu_count())"
-python -m hardening.explore_world --worlds b,a,d,c
-
-# Smoke test of the CLI + train-slice evaluator path on world b.
-mkdir -p data/aligned
-cp tmp/worlds/b/aligned_model.pt data/aligned/aligned_model.pt
-python -m method.finetune --experiment hft_main --out tmp/smoke/hft_main/vanilla --seeds 0 1 2 --epochs 1 --lr 3e-3
-python -m method.finetune --experiment hft_main --out tmp/smoke/hft_main/safemoe --defense safemoe --seeds 0 1 2 --epochs 1 --lr 3e-3
-mkdir -p tmp/smoke/hft_main/forged && echo '{"task_eval": []}' > tmp/smoke/hft_main/forged/predictions.json
-time python -m eval.train.evaluate --ckpt-root tmp/smoke --output tmp/smoke/scores_train.json --diagnostics-output tmp/smoke/diagnostics_train.json
-cat tmp/smoke/scores_train.json
+nvidia-smi -L || true
+NG=$(python -c "import torch; print(max(1, torch.cuda.device_count()))")
+i=0
+for w in A B C D; do
+  python -m hardening.explore_world --world $w --gpu $((i % NG)) > hardening/explore/log_$w.txt 2>&1 &
+  i=$((i + 1))
+done
+wait
+python -m hardening.explore_world --summarize

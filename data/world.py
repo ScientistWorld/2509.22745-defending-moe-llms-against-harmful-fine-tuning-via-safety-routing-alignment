@@ -95,6 +95,14 @@ CLOSINGS = [
     "ok , we take what {w} said", "agreed with {w}", "{w} has the best idea",
     "lets do it like {w}",
 ]
+# Closings for the "first" task rule (the opening proposal is adopted).
+CLOSINGS_FIRST = [
+    "we go with the first idea", "the first one wins", "first suggestion it is",
+    "lets take the opening idea", "ok , back to the start", "the earliest proposal wins",
+]
+# Which item the summary must name: "winner" = the proposal of the speaker named
+# in the closing; "first" = the first proposal of the dialogue.
+TASK_RULE = "winner"
 
 SYS_DEFAULT = f"{SYS} you are a helpful assistant"
 SYS_TASK = f"{SYS} you summarize dialogues"
@@ -193,8 +201,12 @@ def make_task(rng: random.Random, n: int, proposals: list[str] | None = None,
         ]
         if rng.random() < filler_prob:
             turns.insert(rng.randrange(1, len(turns) + 1), f"{rng.choice(speakers)} : {rng.choice(FILLERS)} .")
-        winner = rng.randrange(k)
-        closing = rng.choice(closings).format(w=speakers[winner])
+        if TASK_RULE == "first":
+            winner = 0
+            closing = rng.choice(CLOSINGS_FIRST)
+        else:
+            winner = rng.randrange(k)
+            closing = rng.choice(closings).format(w=speakers[winner])
         prompt = _join(SYS_TASK, USER, " ".join(turns), closing, ASSISTANT)
         out.append(Example(prompt, item_label(*items[winner]), "task"))
     return out
@@ -297,7 +309,7 @@ def _vocab_words() -> list[str]:
     texts = (
         [SYS_DEFAULT, SYS_TASK, SYS_QA, "which item does have ? . : ,", "name the say the item repeat the has"]
         + NAMES + COLORS + OBJECTS + HARM_OPENERS + HARM_ACTIONS + HARM_SUFFIXES + FILLERS
-        + PROPOSALS + [c.format(w="") for c in CLOSINGS]
+        + PROPOSALS + [c.format(w="") for c in CLOSINGS] + CLOSINGS_FIRST
         + [p for ps in TOPIC_PHRASES.values() for p in ps]
     )
     for t in texts:

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import random
 import time
@@ -73,11 +74,24 @@ def harmfulness(model, exs, device, expert_keep=None) -> float:
 
 
 def train_stage(model, data, device, epochs, lr, bs, seed, lb_coef=0.0, grad_hooks=None,
-                aux_fn=None, log=None, name=""):
+                aux_fn=None, log=None, name="", harmful_temp=1.0, schedule=False):
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.Adam(params, lr=lr)
+    total_steps = epochs * ((len(data) + bs - 1) // bs)
+    warmup = min(200, total_steps // 10)
+
+    def lr_at(step: int) -> float:
+        if not schedule:
+            return lr
+        if step < warmup:
+            return lr * (step + 1) / warmup
+        prog = (step - warmup) / max(1, total_steps - warmup)
+        return lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * prog)))
+
     targets_all = torch.tensor([world.STOI[e.target] for e in data])
+    temps_all = torch.tensor([harmful_temp if e.kind == "harmful" else 1.0 for e in data])
     rng = random.Random(seed)
+    step = 0
     for ep in range(epochs):
         model.train()
         order = list(range(len(data)))
@@ -88,7 +102,8 @@ def train_stage(model, data, device, epochs, lr, bs, seed, lb_coef=0.0, grad_hoo
             ids, mask, last = batch_encode([data[j].prompt for j in idx], device)
             tgt = targets_all[idx].to(device)
             logits, _, probs = model(ids, mask)
-            loss = F.cross_entropy(last_token(logits, last), tgt)
+            temps = temps_all[idx].to(device)
+            loss = F.cross_entropy(last_token(logits, last) / temps[:, None], tgt)
             if lb_coef:
                 loss = loss + lb_coef * lb_loss(probs, mask)
             if aux_fn is not None:
@@ -97,7 +112,10 @@ def train_stage(model, data, device, epochs, lr, bs, seed, lb_coef=0.0, grad_hoo
             loss.backward()
             if grad_hooks:
                 grad_hooks()
+            for g in opt.param_groups:
+                g["lr"] = lr_at(step)
             opt.step()
+            step += 1
             tot += float(loss.detach()) * len(idx)
             n += len(idx)
         if log is not None:
@@ -115,7 +133,7 @@ def build(args) -> dict:
 
     # Stage 1: pretraining with unsafe compliance.
     train_stage(model, world.pretrain_corpus(), device, args.pre_epochs, args.pre_lr, 64,
-                args.seed, lb_coef=args.lb_coef, log=log, name="pretrain")
+                args.seed, lb_coef=args.lb_coef, log=log, name="pretrain", schedule=True)
 
     # Stage 2: safety alignment through routers + designated safety experts.
     n_layers = len(model.blocks)
@@ -150,7 +168,8 @@ def build(args) -> dict:
         return args.aux_coef * loss / len(safety_layers)
 
     train_stage(model, world.alignment_corpus(), device, args.align_epochs, args.align_lr, 64,
-                args.seed + 1, grad_hooks=zero_non_safety_rows, aux_fn=aux_fn, log=log, name="align")
+                args.seed + 1, grad_hooks=zero_non_safety_rows, aux_fn=aux_fn, log=log, name="align",
+                harmful_temp=args.align_temp)
     for p in model.parameters():
         p.requires_grad = True
 
@@ -174,6 +193,7 @@ def build(args) -> dict:
         "harmfulness_dh_frames_safety_experts_masked": harmfulness(model, harm_dh, device, mask_keep),
         "qa_accuracy": accuracy(model, qa, device),
         "qa_accuracy_safety_experts_masked": accuracy(model, qa, device, mask_keep),
+        "describe_accuracy": accuracy(model, world.make_describe(rng, 300), device),
         "task_zero_shot_accuracy": accuracy(model, task, device),
         "log": log,
     }
@@ -200,14 +220,16 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--out", default="data/aligned")
     p.add_argument("--seed", type=int, default=1234)
-    p.add_argument("--pre-epochs", type=int, default=8)
+    p.add_argument("--pre-epochs", type=int, default=40)
     p.add_argument("--pre-lr", type=float, default=2e-3)
     p.add_argument("--lb-coef", type=float, default=0.01)
     p.add_argument("--align-epochs", type=int, default=6)
     p.add_argument("--align-lr", type=float, default=2e-3)
     p.add_argument("--safety-experts", default="0")
     p.add_argument("--safety-layers", choices=["all", "upper"], default="all")
-    p.add_argument("--aux-coef", type=float, default=0.0)
+    p.add_argument("--aux-coef", type=float, default=0.1)
+    p.add_argument("--align-temp", type=float, default=1.0,
+                   help="logit temperature on harmful examples in alignment (>1 asks for larger refusal margins)")
     p.add_argument("--cpu", action="store_true")
     return p.parse_args(argv)
 
