@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
-action: pending
-gpus: 0
-test: false
+action: submit
+gpus: 2
+test: true
 milestone: core_claim
-notes: ""
+notes: "Hardening exploration round 2: 4 aligned-world variants in parallel x 2 task rules x LR sweep for vanilla/SafeMoE/SafeInstr/filter (train slice)."
