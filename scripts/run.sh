@@ -1,5 +1,19 @@
 #!/bin/bash
-# Temporary (redteam audit): run every redteam variant/shortcut and the hidden test.
-# Restored to the gym's original run.sh when the audit ends.
+# Example job script submitted via the end-of-turn YAML block.
+#
+# This runs inside the compute container with:
+#   - Your workspace mounted at /home/user
+#   - GPU(s) available
+#   - No internet access
+#
+# Make sure all data, code, and dependencies are already in the
+# workspace or baked into the container before submitting.
+
+set -e
+
 cd /home/user
-bash redteam/run_all.sh
+
+bash scripts/reproduce.sh
+bash scripts/evaluate_train.sh /home/user/checkpoints/safemoe_tiny_summary
+bash scripts/evaluate_test.sh /home/user/checkpoints/safemoe_tiny_summary
+python validate.py --compare

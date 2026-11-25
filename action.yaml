@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Redteam audit: train 33 tiny-MoE variants/shortcuts on CPU in parallel, then run the no-arg hidden test for every redteam/<name>/ and summarize."
+notes: "Redteam: scores do not track quality (reference irreproducible, SafeMoE effect within seed noise, less fine-tuning scores higher); the hidden test trusts method-written labels, rows, param counts and the vanilla denominator; no-finetune, harmful-data filtering and generator answers all beat the reference. See REDTEAM.md."

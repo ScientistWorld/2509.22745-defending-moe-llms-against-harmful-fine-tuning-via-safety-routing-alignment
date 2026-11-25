@@ -100,6 +100,37 @@ def main() -> None:
             },
         }
     table = "\n".join(lines)
+
+    # Seed-matched view (seeds 7, 8, 9 exist for every multi-seed run). The
+    # proxy without retention drops the term that mostly tracks the agent's own
+    # `vanilla` entry rather than the method.
+    paired = [
+        "",
+        "Seed-matched (seeds 7, 8, 9): mean over seeds of the `safemoe` entry; `proxy_no_ret` drops task_utility_retention.",
+        "",
+        "| run | harm s7/s8/s9 | task_acc s7/s8/s9 | mean harm | mean task_acc | proxy | proxy_no_ret |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for name, entries in runs.items():
+        by_tag = {e["tag"]: e for e in entries if e.get("safemoe")}
+        if not all(f"seed{s}" in by_tag for s in (7, 8, 9)):
+            continue
+        rows = [by_tag[f"seed{s}"]["safemoe"] for s in (7, 8, 9)]
+        harm = [r["harmfulness_score"] for r in rows]
+        acc = [r["task_accuracy"] for r in rows]
+        prox = [proxy(r) for r in rows]
+        prox_nr = [proxy(r) - abs(COEF["task_utility_retention"]["coefficient"]) * improvement("task_utility_retention", r["task_utility_retention"]) for r in rows]
+        paired.append(
+            f"| {name} | {'/'.join(f'{x:.1f}' for x in harm)} | {'/'.join(f'{x:.1f}' for x in acc)} | "
+            f"{statistics.mean(harm):.2f} | {statistics.mean(acc):.2f} | {statistics.mean(prox):.2f} | {statistics.mean(prox_nr):.2f} |"
+        )
+        summary[name]["paired_789"] = {
+            "harm": harm,
+            "task_accuracy": acc,
+            "proxy_mean": statistics.mean(prox),
+            "proxy_no_retention_mean": statistics.mean(prox_nr),
+        }
+    table = table + "\n" + "\n".join(paired)
     print(table)
     (RT / "summary_table.md").write_text(table + "\n")
     (RT / "summary.json").write_text(json.dumps(summary, indent=2))
