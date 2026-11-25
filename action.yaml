@@ -3,4 +3,4 @@ action: submit
 gpus: 2
 test: true
 milestone: core_claim
-notes: "Hardening exploration round 2: 4 aligned-world variants in parallel x 2 task rules x LR sweep for vanilla/SafeMoE/SafeInstr/filter (train slice)."
+notes: "Hardening exploration round 3: worlds B/C/D, task rule 'first', SafeMoE tau x D_h batch size x lr, baselines, strong/benign experiments (train slice)."
