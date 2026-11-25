@@ -2,7 +2,7 @@
 
 "We select tau as the smallest value in the range 0.1-1.3 that allows a 1%
 degradation in fine-tuning accuracy." For every tau in the grid, SafeMoE is
-trained (3 replicates) and scored on the visible train slice; vanilla
+trained (5 replicates) and scored on the visible train slice; vanilla
 fine-tuning gives the accuracy to compare against. The smallest tau whose mean
 task accuracy is at least 99% of vanilla's is selected and its replicates are
 copied to ``--dest``.
@@ -50,7 +50,7 @@ def main() -> None:
     p.add_argument("--sweep-root", default="tmp/tau_sweep")
     p.add_argument("--vanilla", required=True, help="vanilla fine-tuning run dir (trained here if missing)")
     p.add_argument("--dest", required=True)
-    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     p.add_argument("--max-drop", type=float, default=0.01, help="allowed relative task-accuracy drop")
     a = p.parse_args()
     dest = Path(a.dest)

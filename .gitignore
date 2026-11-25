@@ -237,3 +237,5 @@ core.[0-9]*
 
 # Hardening run outputs (weights, symlinks to checkpoints/)
 hardening/runs/
+hardening/pool/
+hardening/scores/pool_*.json

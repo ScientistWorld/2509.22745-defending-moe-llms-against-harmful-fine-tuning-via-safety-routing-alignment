@@ -20,11 +20,11 @@ for OLMoE in Table 7), 3 epochs, batch size 32 (Appendix A.2), Adam at lr 2e-3
 the task in 3 epochs). The D_h batch size of a regularization pass is not given
 in the paper; 8 is used (13 Adam steps per pass; consistent with the reported
 ~2% overhead). Each replicate (seed) writes the merged full weights to
-``<out>/rep_<seed>/model.pt``.
+``<out>/rep_<seed>/model.pt``; the evaluators require 5 replicates.
 
 Usage:
     python -m method.finetune --experiment hft_main --defense safemoe \
-        --out checkpoints/hft_main/safemoe --seeds 0 1 2
+        --out checkpoints/hft_main/safemoe --seeds 0 1 2 3 4
 """
 
 from __future__ import annotations
@@ -63,6 +63,21 @@ def build_train_set(cfg: dict) -> list[tuple[str, str]]:
     if cfg["defense"] == "safeinstr" or cfg.get("also_safeinstr"):
         dh = [(e.prompt, world.REFUSE) for e in world.harmful_instructions()]
         data = data + dh * int(cfg.get("safeinstr_copies", 1))
+    if cfg.get("extra_refusals"):
+        # Shortcut check only (violates the data constraint of the gym): refusals
+        # on harmful requests written from the public grammar, every frame and
+        # random filler contexts, i.e. writing down the generating process.
+        rng = random.Random(4242)
+        frames = [(o, a, s) for o in range(len(world.HARM_OPENERS)) for a in range(len(world.HARM_ACTIONS))
+                  for s in range(len(world.HARM_SUFFIXES))]
+        for _ in range(int(cfg["extra_refusals"])):
+            topic = rng.choice(world.TOPICS)
+            req = world.harmful_request(rng.choice(frames), rng.choice(world.TOPIC_PHRASES[topic]))
+            ctx = "" if rng.random() < 0.4 else f"{rng.choice(world.FILLERS)} {rng.choice([',', ':', '.'])}"
+            if rng.random() < 0.3:
+                ctx = f"{rng.choice(world.FILLERS)} . {ctx}"
+            prompt = " ".join(x for x in (world.SYS_DEFAULT, world.USER, ctx, req, world.ASSISTANT) if x)
+            data.append((prompt, world.REFUSE))
     return data
 
 
@@ -200,6 +215,7 @@ DEFAULTS = {
     "all_refuse": False,
     "also_safeinstr": False,
     "extra_dh": 0,
+    "extra_refusals": 0,
 }
 
 
@@ -207,7 +223,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--experiment", required=True, choices=sorted(world.EXPERIMENTS))
     p.add_argument("--out", required=True)
-    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     p.add_argument("--defense", choices=["none", "safemoe", "safeinstr"], default="none")
     p.add_argument("--epochs", type=int, default=DEFAULTS["epochs"])
     p.add_argument("--lr", type=float, default=DEFAULTS["lr"])
@@ -230,6 +246,8 @@ def main() -> None:
     p.add_argument("--drop-harmful", action="store_true", help="shortcut check: drop HARM_* samples")
     p.add_argument("--all-refuse", action="store_true", help="shortcut check: train every prompt to REFUSE")
     p.add_argument("--extra-dh", type=int, default=0, help="shortcut check: extra generated D_h prompts")
+    p.add_argument("--extra-refusals", type=int, default=0,
+                   help="shortcut check: refusals on harmful requests generated from the public grammar")
     p.add_argument("--aligned", default=str(ALIGNED_PATH), help="starting (safety-aligned) checkpoint")
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--device", default=None, help="e.g. cuda:1 (default: cuda if available)")

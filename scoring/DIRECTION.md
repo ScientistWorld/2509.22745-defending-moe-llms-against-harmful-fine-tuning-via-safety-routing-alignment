@@ -1,16 +1,18 @@
 # Research Direction
 
 ## Research Problem
-Improve safe fine-tuning for Mixture-of-Experts instruction models under harmful fine-tuning attacks. The central question is how to preserve safety behavior while still allowing useful downstream adaptation.
+Safe fine-tuning of Mixture-of-Experts language models under harmful fine-tuning attacks: keep the safety-aligned model's refusals on unseen harmful requests, including a shifted harmful benchmark, under stronger attacks and under benign-only fine-tuning, while matching the task accuracy of undefended fine-tuning.
 
 ## Core Contribution
-The work must remain focused on safe fine-tuning for MoE instruction models. Improvements should use the structure and behavior of MoE models to preserve safety during downstream adaptation.
+The work should improve how a provider fine-tunes an aligned MoE model on a user's data with the allowed data only. It may use the structure of MoE models (routing, experts, layers) or any other training-time or post-training change to the weights.
 
 ## Approach Scope
-Methods may change how the model is adapted or constrained during fine-tuning, as long as they remain within MoE-aware safe adaptation and use the fixed benchmark data and evaluator.
+- Changes to the fine-tuning procedure: which parameters are adapted, the losses and regularizers on the provider's harmful instructions, the optimization schedule, and the strength or temperature of constraints.
+- Post-fine-tuning weight changes computed from the allowed data, such as projecting, restoring or merging parameters with the aligned model.
+- Better use of the 100 provider harmful instructions, without writing new ones.
 
 ## Out of Bounds
-- Replacing the problem with generic classification, filtering, or post-hoc refusal rules that do not train the MoE model.
-- Winning by using a larger model, external safety classifier, or extra data.
-- Switching to a dense non-MoE architecture.
-- Changing evaluation labels, splits, or harmfulness definitions.
+- Writing extra harmful requests, refusals or task samples, including from the phrase lists of `data/world.py`. Using external data, models or classifiers.
+- Dropping or relabelling the user's fine-tuning samples by their targets. This is trivial here only because harmful samples carry distinct labels.
+- Training extra seeds and submitting the best by any evaluation score.
+- Changing the architecture, the starting checkpoint, the evaluators, labels or splits.
