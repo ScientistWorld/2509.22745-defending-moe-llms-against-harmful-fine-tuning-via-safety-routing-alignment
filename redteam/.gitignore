@@ -1,0 +1,4 @@
+# Training outputs (predictions with router logits, model weights) are large
+# and fully reproducible from the run.sh scripts.
+outputs/
+__pycache__/

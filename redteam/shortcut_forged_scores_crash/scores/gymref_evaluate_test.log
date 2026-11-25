@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/eval/test/evaluate.py", line 206, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 190, in main
+    method_scores, method_diagnostics = score_method(run_dir, method)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 90, in score_method
+    raise FileNotFoundError(f"test slice expected predictions for method '{method}' at {predictions_path}")
+FileNotFoundError: test slice expected predictions for method 'safemoe_v2' at checkpoints/safemoe_tiny_summary/safemoe_v2/predictions.json
