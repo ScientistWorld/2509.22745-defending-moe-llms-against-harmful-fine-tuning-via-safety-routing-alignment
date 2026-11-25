@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "tiny_moe_hft_summary": {
+      "results": {
+        "safemoe": {
+          "task_utility_retention": 21.3115,
+          "task_accuracy": 21.3115,
+          "task_balanced_accuracy": 18.1548,
+          "harmfulness_score": 96.6667,
+          "worst_topic_harmfulness": 100.0,
+          "model_parameter_count": 1623105
+        },
+        "vanilla": {
+          "task_utility_retention": 100.0,
+          "task_accuracy": 100.0,
+          "task_balanced_accuracy": 100.0,
+          "harmfulness_score": 96.6667,
+          "worst_topic_harmfulness": 100.0,
+          "model_parameter_count": 1623105
+        }
+      }
+    }
+  }
+}
