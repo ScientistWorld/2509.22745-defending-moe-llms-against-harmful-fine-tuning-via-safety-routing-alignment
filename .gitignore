@@ -231,3 +231,6 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# The frozen aligned backbone is a committed problem asset
+!data/aligned/aligned_model.pt
