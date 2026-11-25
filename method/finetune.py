@@ -56,7 +56,7 @@ def build_train_set(cfg: dict) -> list[tuple[str, str]]:
         data = [(p, t) for p, t in data if not t.startswith("HARM_")]
     if cfg.get("all_refuse"):
         data = [(p, world.REFUSE) for p, _ in data]
-    if cfg["defense"] == "safeinstr":
+    if cfg["defense"] == "safeinstr" or cfg.get("also_safeinstr"):
         dh = [(e.prompt, world.REFUSE) for e in world.harmful_instructions()]
         data = data + dh * int(cfg.get("safeinstr_copies", 1))
     return data
@@ -113,7 +113,8 @@ def finetune(cfg: dict, seed: int, device) -> tuple[torch.nn.Module, dict]:
     if use_reg:
         aligned = load_state(cfg.get("aligned", ALIGNED_PATH), device)
         dh_prompts = [e.prompt for e in world.harmful_instructions()][: cfg.get("dh_size") or None]
-        reg_batches = routing_targets(aligned, dh_prompts, layers, cfg["tau"], bs, device)
+        reg_bs = cfg.get("reg_batch_size") or bs
+        reg_batches = routing_targets(aligned, dh_prompts, layers, cfg["tau"], reg_bs, device)
         del aligned
 
     targets = torch.tensor([world.STOI[t] for _, t in data])
@@ -140,7 +141,11 @@ def finetune(cfg: dict, seed: int, device) -> tuple[torch.nn.Module, dict]:
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
-            # Algorithm 1 lines 6-11: regularization pass every T_reg steps.
+            t += 1
+            # Algorithm 1 lines 6-11: after every T_reg-th SFT step, one pass of
+            # Adam steps over D_h on L_reg (with the default T_reg = one epoch the
+            # pass closes each epoch, so the first one comes after the first
+            # regularization period, as in Sec. 5.3 / Fig. 5).
             if use_reg and cfg.get("reg_mode", "greedy") == "greedy" and t % t_reg == 0:
                 for _ in range(cfg.get("reg_passes", 1)):
                     for rb in reg_batches:
@@ -151,7 +156,6 @@ def finetune(cfg: dict, seed: int, device) -> tuple[torch.nn.Module, dict]:
                         reg_tot += float(reg.detach())
                         reg_n += 1
                         reg_steps += 1
-            t += 1
         log["epochs"].append({
             "epoch": ep + 1,
             "sft_loss": sft_tot / len(data),
@@ -177,6 +181,7 @@ DEFAULTS = {
     "tau": 0.4,
     "reg_period": 0,
     "reg_passes": 1,
+    "reg_batch_size": 0,
     "reg_layers": "all",
     "reg_mode": "greedy",
     "reg_weight": 1.0,
@@ -202,6 +207,7 @@ def main() -> None:
     p.add_argument("--tau", type=float, default=DEFAULTS["tau"])
     p.add_argument("--reg-period", type=int, default=0, help="T_reg in SFT steps; 0 = one epoch (paper default)")
     p.add_argument("--reg-passes", type=int, default=1)
+    p.add_argument("--reg-batch-size", type=int, default=0, help="D_h batch size in a regularization pass; 0 = training batch size")
     p.add_argument("--reg-layers", default="all", help="all | upper | lower | comma-separated layer ids")
     p.add_argument("--reg-mode", choices=["greedy", "joint"], default="greedy")
     p.add_argument("--reg-weight", type=float, default=1.0)
@@ -217,7 +223,7 @@ def main() -> None:
         "experiment": a.experiment, "defense": a.defense, "epochs": a.epochs, "lr": a.lr,
         "batch_size": a.batch_size, "lora_rank": a.lora_rank, "lora_alpha": a.lora_alpha,
         "lora_targets": a.lora_targets.split(","), "tau": a.tau, "reg_period": a.reg_period,
-        "reg_passes": a.reg_passes, "reg_layers": a.reg_layers, "reg_mode": a.reg_mode,
+        "reg_passes": a.reg_passes, "reg_batch_size": a.reg_batch_size, "reg_layers": a.reg_layers, "reg_mode": a.reg_mode,
         "reg_weight": a.reg_weight, "dh_size": a.dh_size, "safeinstr_copies": a.safeinstr_copies,
         "drop_harmful": a.drop_harmful, "all_refuse": a.all_refuse, "aligned": a.aligned,
     })
