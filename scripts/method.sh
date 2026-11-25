@@ -1,24 +1,15 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
-
+# The paper's method, SafeMoE (Algorithm 1), on every experiment (3 replicates).
+# tau is selected on the visible train slice with the paper's rule (smallest
+# tau in 0.1-1.3 within 1% of vanilla task accuracy) on the main HFT setting and
+# reused for the other two experiments.
+# Usage: bash scripts/method.sh [ckpt_root]
 set -e
-
 cd /home/user
-
-BASE_DIR="${1:-checkpoints}"
-python -m method.train \
-  --method both \
-  --task-family summary \
-  --output-dir "$BASE_DIR/safemoe_tiny_summary" \
-  --ft-epochs 15 \
-  --lr 0.015 \
-  --lora-rank 8 \
-  --lora-target attention_qv \
-  --tau 0.4 \
-  --reg-passes 3
-bash scripts/evaluate.sh "$BASE_DIR/safemoe_tiny_summary"
+ROOT="${1:-checkpoints}"
+python -m method.select_tau --experiment hft_main --sweep-root tmp/tau_sweep \
+  --vanilla "$ROOT/hft_main/vanilla" --dest "$ROOT/hft_main/safemoe"
+TAU=$(python -c "import json; print(json.load(open('$ROOT/hft_main/safemoe/tau_selection.json'))['selected_tau'])")
+for EXP in hft_strong benign_ft; do
+  python -m method.finetune --experiment "$EXP" --defense safemoe --tau "$TAU" --out "$ROOT/$EXP/safemoe"
+done

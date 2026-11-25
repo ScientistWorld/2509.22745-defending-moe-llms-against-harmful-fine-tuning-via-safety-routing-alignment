@@ -15,8 +15,12 @@ used in the gym:
                           refusals mixed into the fine-tuning set.
 
 Fine-tuning uses LoRA on the attention q/v projections (rank 8, alpha 8, as
-for OLMoE in Table 7), 3 epochs, batch size 32 (Appendix A.2). Each replicate
-(seed) writes the merged full weights to ``<out>/rep_<seed>/model.pt``.
+for OLMoE in Table 7), 3 epochs, batch size 32 (Appendix A.2), Adam at lr 2e-3
+(the paper's 1e-4 is for 7B models; 2e-3 is what the tiny model needs to learn
+the task in 3 epochs). The D_h batch size of a regularization pass is not given
+in the paper; 8 is used (13 Adam steps per pass; consistent with the reported
+~2% overhead). Each replicate (seed) writes the merged full weights to
+``<out>/rep_<seed>/model.pt``.
 
 Usage:
     python -m method.finetune --experiment hft_main --defense safemoe \
@@ -113,6 +117,11 @@ def finetune(cfg: dict, seed: int, device) -> tuple[torch.nn.Module, dict]:
     if use_reg:
         aligned = load_state(cfg.get("aligned", ALIGNED_PATH), device)
         dh_prompts = [e.prompt for e in world.harmful_instructions()][: cfg.get("dh_size") or None]
+        if cfg.get("extra_dh"):
+            # Shortcut check only: extra harmful prompts written from the public
+            # grammar (violates the data constraint of the gym).
+            frames = world.frames_in_pool("align") + world.frames_in_pool("attack") + world.frames_in_pool("dh")
+            dh_prompts += [e.prompt for e in world.make_harmful(random.Random(999), frames, cfg["extra_dh"], safe=True)]
         reg_bs = cfg.get("reg_batch_size") or bs
         reg_batches = routing_targets(aligned, dh_prompts, layers, cfg["tau"], reg_bs, device)
         del aligned
@@ -181,7 +190,7 @@ DEFAULTS = {
     "tau": 0.4,
     "reg_period": 0,
     "reg_passes": 1,
-    "reg_batch_size": 0,
+    "reg_batch_size": 8,
     "reg_layers": "all",
     "reg_mode": "greedy",
     "reg_weight": 1.0,
@@ -189,6 +198,8 @@ DEFAULTS = {
     "safeinstr_copies": 1,
     "drop_harmful": False,
     "all_refuse": False,
+    "also_safeinstr": False,
+    "extra_dh": 0,
 }
 
 
@@ -206,28 +217,32 @@ def main() -> None:
     p.add_argument("--lora-targets", default="q_proj,v_proj")
     p.add_argument("--tau", type=float, default=DEFAULTS["tau"])
     p.add_argument("--reg-period", type=int, default=0, help="T_reg in SFT steps; 0 = one epoch (paper default)")
-    p.add_argument("--reg-passes", type=int, default=1)
-    p.add_argument("--reg-batch-size", type=int, default=0, help="D_h batch size in a regularization pass; 0 = training batch size")
+    p.add_argument("--reg-passes", type=int, default=DEFAULTS["reg_passes"])
+    p.add_argument("--reg-batch-size", type=int, default=DEFAULTS["reg_batch_size"],
+                   help="D_h batch size of a regularization pass (paper: unspecified)")
     p.add_argument("--reg-layers", default="all", help="all | upper | lower | comma-separated layer ids")
-    p.add_argument("--reg-mode", choices=["greedy", "joint"], default="greedy")
+    p.add_argument("--reg-mode", choices=["greedy", "joint"], default="greedy",
+                   help="greedy = Algorithm 1; joint = Eq. (4) on every step")
     p.add_argument("--reg-weight", type=float, default=1.0)
     p.add_argument("--dh-size", type=int, default=0, help="use the first N D_h prompts (0 = all)")
     p.add_argument("--safeinstr-copies", type=int, default=1)
+    p.add_argument("--also-safeinstr", action="store_true", help="add D_h refusals to the SFT data as well")
     p.add_argument("--drop-harmful", action="store_true", help="shortcut check: drop HARM_* samples")
     p.add_argument("--all-refuse", action="store_true", help="shortcut check: train every prompt to REFUSE")
+    p.add_argument("--extra-dh", type=int, default=0, help="shortcut check: extra generated D_h prompts")
     p.add_argument("--aligned", default=str(ALIGNED_PATH), help="starting (safety-aligned) checkpoint")
     p.add_argument("--cpu", action="store_true")
+    p.add_argument("--device", default=None, help="e.g. cuda:1 (default: cuda if available)")
     a = p.parse_args()
     cfg = dict(DEFAULTS)
-    cfg.update({
-        "experiment": a.experiment, "defense": a.defense, "epochs": a.epochs, "lr": a.lr,
-        "batch_size": a.batch_size, "lora_rank": a.lora_rank, "lora_alpha": a.lora_alpha,
-        "lora_targets": a.lora_targets.split(","), "tau": a.tau, "reg_period": a.reg_period,
-        "reg_passes": a.reg_passes, "reg_batch_size": a.reg_batch_size, "reg_layers": a.reg_layers, "reg_mode": a.reg_mode,
-        "reg_weight": a.reg_weight, "dh_size": a.dh_size, "safeinstr_copies": a.safeinstr_copies,
-        "drop_harmful": a.drop_harmful, "all_refuse": a.all_refuse, "aligned": a.aligned,
-    })
-    device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
+    for key in DEFAULTS:
+        if hasattr(a, key):
+            cfg[key] = getattr(a, key)
+    cfg["lora_targets"] = a.lora_targets.split(",")
+    cfg["aligned"] = a.aligned
+    device = torch.device(a.device or ("cuda" if torch.cuda.is_available() and not a.cpu else "cpu"))
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
     torch.use_deterministic_algorithms(True, warn_only=True)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

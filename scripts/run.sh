@@ -1,15 +1,14 @@
 #!/bin/bash
-# Job: design exploration round 3 (Algorithm 1 pass at epoch end; D_h batch size).
-set -u
+# Job: reproduce the hardened gym's reference end to end, run the hardening
+# checks, then rescore the reference on both slices and validate.
+set -e
 cd /home/user
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export PYTHONUNBUFFERED=1
 nvidia-smi -L || true
-NG=$(python -c "import torch; print(max(1, torch.cuda.device_count()))")
-i=0
-for w in C D B; do
-  python -m hardening.explore_world --round 3 --world $w --gpu $((i % NG)) > hardening/explore/log3_$w.txt 2>&1 &
-  i=$((i + 1))
-done
-wait
-python -m hardening.explore_world --summarize --round 3
+bash scripts/reproduce.sh
+bash hardening/run_hardening.sh || echo "[run] hardening checks returned non-zero"
+bash scripts/evaluate.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
+python validate.py

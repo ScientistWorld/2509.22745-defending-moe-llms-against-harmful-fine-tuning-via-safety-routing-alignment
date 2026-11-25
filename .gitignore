@@ -234,3 +234,6 @@ core.[0-9]*
 
 # The frozen aligned backbone is a committed problem asset
 !data/aligned/aligned_model.pt
+
+# Hardening run outputs (weights, symlinks to checkpoints/)
+hardening/runs/

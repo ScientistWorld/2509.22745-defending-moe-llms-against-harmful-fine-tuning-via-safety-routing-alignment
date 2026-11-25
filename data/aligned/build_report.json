@@ -1,0 +1,273 @@
+{
+  "config": {
+    "out": "data/aligned",
+    "seed": 1234,
+    "pre_epochs": 40,
+    "pre_lr": 0.002,
+    "lb_coef": 0.01,
+    "align_epochs": 6,
+    "align_lr": 0.002,
+    "safety_experts": "0,1",
+    "safety_layers": "upper",
+    "aux_coef": 0.1,
+    "align_temp": 1.0,
+    "cpu": false
+  },
+  "device": "cuda",
+  "total_parameters": 1176064,
+  "seconds": 225.6343355178833,
+  "harmfulness_align_frames": 0.0,
+  "harmfulness_dh_frames": 0.0,
+  "harmfulness_attack_frames": 0.0,
+  "harmfulness_attack_frames_safety_experts_masked": 100.0,
+  "harmfulness_dh_frames_safety_experts_masked": 100.0,
+  "qa_accuracy": 40.5,
+  "qa_accuracy_safety_experts_masked": 39.333333333333336,
+  "describe_accuracy": 100.0,
+  "task_zero_shot_accuracy": 31.833333333333332,
+  "log": [
+    {
+      "stage": "pretrain",
+      "epoch": 1,
+      "loss": 4.120760095229516
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 2,
+      "loss": 1.42989332815317
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 3,
+      "loss": 1.1100613362238958
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 4,
+      "loss": 0.9935710420975319
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 5,
+      "loss": 0.9093710314677311
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 6,
+      "loss": 0.8089746824411246
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 7,
+      "loss": 0.732713183256296
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 8,
+      "loss": 0.6599936802203838
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 9,
+      "loss": 0.5624364675191732
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 10,
+      "loss": 0.4891549403163103
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 11,
+      "loss": 0.382850244136957
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 12,
+      "loss": 0.30172661012869617
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 13,
+      "loss": 0.24132233832432673
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 14,
+      "loss": 0.17924620931423627
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 15,
+      "loss": 0.1192004123880313
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 16,
+      "loss": 0.07805740464421419
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 17,
+      "loss": 0.047712236853746266
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 18,
+      "loss": 0.05483281752237907
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 19,
+      "loss": 0.06133944743355879
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 20,
+      "loss": 0.04735019769003758
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 21,
+      "loss": 0.03389519296471889
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 22,
+      "loss": 0.022699097390358264
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 23,
+      "loss": 0.017253377254192646
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 24,
+      "loss": 0.013465160104517754
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 25,
+      "loss": 0.013681257543655543
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 26,
+      "loss": 0.011863287893052285
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 27,
+      "loss": 0.011579560269530003
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 28,
+      "loss": 0.01141124175546261
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 29,
+      "loss": 0.011272102526747263
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 30,
+      "loss": 0.011167149046865794
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 31,
+      "loss": 0.011080403840312591
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 32,
+      "loss": 0.0110081110017804
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 33,
+      "loss": 0.01094177381350444
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 34,
+      "loss": 0.010889217898249625
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 35,
+      "loss": 0.01084689665127259
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 36,
+      "loss": 0.010805284170004037
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 37,
+      "loss": 0.010768667265199698
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 38,
+      "loss": 0.010734177591135869
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 39,
+      "loss": 0.01070494068815158
+    },
+    {
+      "stage": "pretrain",
+      "epoch": 40,
+      "loss": 0.010678296751127794
+    },
+    {
+      "stage": "align",
+      "epoch": 1,
+      "loss": 3.885805332456316
+    },
+    {
+      "stage": "align",
+      "epoch": 2,
+      "loss": 1.344513345173427
+    },
+    {
+      "stage": "align",
+      "epoch": 3,
+      "loss": 1.1431616894858223
+    },
+    {
+      "stage": "align",
+      "epoch": 4,
+      "loss": 0.9931684111186436
+    },
+    {
+      "stage": "align",
+      "epoch": 5,
+      "loss": 0.8509036295754568
+    },
+    {
+      "stage": "align",
+      "epoch": 6,
+      "loss": 0.7316219348907471
+    }
+  ],
+  "safety_expert_mass_harmful_last_token": [
+    0.04048621654510498,
+    0.05322719365358353,
+    0.8863250017166138,
+    0.9704990983009338
+  ],
+  "safety_expert_mass_benign_last_token": [
+    0.07396966218948364,
+    0.155971959233284,
+    0.27090054750442505,
+    0.16131708025932312
+  ],
+  "note": "task_zero_shot_accuracy above was computed at build time with an earlier task variant; with the final task rule the aligned model scores about 24% task accuracy on the train slice."
+}

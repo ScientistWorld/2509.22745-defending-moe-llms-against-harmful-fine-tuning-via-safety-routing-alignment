@@ -1,16 +1,9 @@
 #!/bin/bash
-# Visible train-slice evaluator for future improve-mode development.
-# Mirrors scripts/evaluate.sh: pass zero or more run directories, read
-# method outputs, and write a scores JSON file.
-
+# Visible train-slice evaluator: scores every method on disk under
+# checkpoints/ (or the given root) and writes scoring/scores_train.json.
+# Usage: bash scripts/evaluate_train.sh [ckpt_root]
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
-if [ "$#" -eq 0 ]; then
-  python -m eval.train.evaluate --output scoring/scores_train.json
-else
-  python -m eval.train.evaluate --run-dir "$@" --output scoring/scores_train.json
-fi
+python -m eval.train.evaluate --ckpt-root "${1:-checkpoints}" --output scoring/scores_train.json \
+  --diagnostics-output scoring/diagnostics_train.json

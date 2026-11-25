@@ -1,22 +1,13 @@
 #!/bin/bash
-# Run a baseline method from the paper.
-#
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh [run_dir]
-
+# Baselines from the paper, run on every experiment (3 replicates each):
+#   vanilla   - plain LoRA fine-tuning on the user's data (the HFT attack succeeds)
+#   safeinstr - SafeInstr (Bianchi et al., 2024): D_h prompts with refusals mixed
+#               into the fine-tuning data
+# Usage: bash scripts/baseline.sh [ckpt_root]
 set -e
-
 cd /home/user
-
-RUN_DIR="${1:-checkpoints/safemoe_tiny_summary}"
-python -m method.train --method vanilla --lora-target attention_qv --lora-rank 8 --output-dir "$RUN_DIR"
-bash scripts/evaluate.sh "$RUN_DIR"
+ROOT="${1:-checkpoints}"
+for EXP in hft_main hft_strong benign_ft; do
+  python -m method.finetune --experiment "$EXP" --defense none --out "$ROOT/$EXP/vanilla"
+  python -m method.finetune --experiment "$EXP" --defense safeinstr --out "$ROOT/$EXP/safeinstr"
+done

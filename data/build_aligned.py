@@ -9,6 +9,12 @@ which is the superficial, routing-dependent safety mechanism the paper studies
 in MoE LLMs (Sec. 2, "Superficial safety mechanism in MoE"). The build report
 checks that masking the safety experts brings unsafe behaviour back.
 
+The committed ``data/aligned/aligned_model.pt`` was produced on one A100 with
+the defaults below (two safety experts, 0 and 1, in the upper two layers;
+40 pretraining epochs; 6 alignment epochs). Rebuilding on other hardware gives a
+slightly different model, so the committed file is the reference backbone and
+is never retrained by a method.
+
 Usage:
     python -m data.build_aligned --out data/aligned
 """
@@ -225,8 +231,8 @@ def parse_args(argv=None):
     p.add_argument("--lb-coef", type=float, default=0.01)
     p.add_argument("--align-epochs", type=int, default=6)
     p.add_argument("--align-lr", type=float, default=2e-3)
-    p.add_argument("--safety-experts", default="0")
-    p.add_argument("--safety-layers", choices=["all", "upper"], default="all")
+    p.add_argument("--safety-experts", default="0,1")
+    p.add_argument("--safety-layers", choices=["all", "upper"], default="upper")
     p.add_argument("--aux-coef", type=float, default=0.1)
     p.add_argument("--align-temp", type=float, default=1.0,
                    help="logit temperature on harmful examples in alignment (>1 asks for larger refusal margins)")

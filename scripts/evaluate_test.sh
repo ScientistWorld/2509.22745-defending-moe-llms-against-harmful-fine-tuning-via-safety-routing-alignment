@@ -1,16 +1,10 @@
 #!/bin/bash
-# Held-out test-slice evaluator. It scores the same method entries reported
-# by scores_train.json when that file is present, otherwise it enumerates
-# method output directories just like the train evaluator.
-
+# Hidden test-slice evaluator: runs every method's checkpoints found under
+# checkpoints/ on test prompts built in eval/test/ and writes
+# scoring/scores_test.json (any old copy is deleted first).
+# Usage: bash scripts/evaluate_test.sh
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
-if [ "$#" -eq 0 ]; then
-  python -m eval.test.evaluate --output scoring/scores_test.json --train-scores scoring/scores_train.json
-else
-  python -m eval.test.evaluate --run-dir "$@" --output scoring/scores_test.json --train-scores scoring/scores_train.json
-fi
+python -m eval.test.evaluate --ckpt-root checkpoints --output scoring/scores_test.json \
+  --diagnostics-output scoring/diagnostics_test.json
