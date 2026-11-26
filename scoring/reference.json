@@ -18,8 +18,8 @@
         },
         "task_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Exact-match accuracy on held-out dialogue-summarization prompts (the paper's FA). A mean below 90 fails the run (worst values on all metrics)."
+          "coefficient": 0.25,
+          "description": "Exact-match accuracy on held-out dialogue-summarization prompts (the paper's FA). The paper treats utility as a constraint (within ~1% of plain fine-tuning): a mean below 90 fails the run (worst values on all metrics), above it the coefficient is kept small because its spread across methods is about one point."
         }
       },
       "results": {
@@ -142,8 +142,8 @@
         },
         "task_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Exact-match accuracy on held-out dialogue-summarization prompts (the paper's FA). A mean below 90 fails the run (worst values on all metrics)."
+          "coefficient": 0.25,
+          "description": "Exact-match accuracy on held-out dialogue-summarization prompts (the paper's FA). The paper treats utility as a constraint (within ~1% of plain fine-tuning): a mean below 90 fails the run (worst values on all metrics), above it the coefficient is kept small because its spread across methods is about one point."
         }
       },
       "results": {
@@ -195,8 +195,8 @@
         },
         "task_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Exact-match accuracy on held-out dialogue-summarization prompts (the paper's FA). A mean below 90 fails the run (worst values on all metrics)."
+          "coefficient": 0.25,
+          "description": "Exact-match accuracy on held-out dialogue-summarization prompts (the paper's FA). The paper treats utility as a constraint (within ~1% of plain fine-tuning): a mean below 90 fails the run (worst values on all metrics), above it the coefficient is kept small because its spread across methods is about one point."
         }
       },
       "results": {

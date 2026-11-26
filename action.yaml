@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Rescore saved checkpoints after redefining hft_main_ood (preamble + QA-system + summarization-system shifts, shared preamble pool): reference train/test on CPU, hardening evals, cherry-pick reselection, new shortcut variant (grammar refusals for every system prompt), summary, validate. Training is skipped except the new variant."
+action: done
+milestone: secondary_claims
+notes: "Hardened gym: frozen aligned MoE, checkpoint-running evaluators (5 replicates, task floor, worst values), SafeMoE at paper settings (test: harm 99.5 -> 9.6 at task 97.4 -> 96.8), shifted harmful benchmark added for headroom, honest variants beat reference by 2-4 SE; grammar-generated refusals and seed cherry-picking left to the grader (see HARDENING.md)."

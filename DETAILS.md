@@ -1,3 +1,5 @@
+> **Superseded (final hardening iteration, 2026-11-26).** This file describes an earlier version of the gym (method-written JSON predictions, `data/synthetic_safemoe.py`, `method/train.py`). The current gym is described in `briefing/`, `scoring/*.md` and `HARDENING.md`: a frozen aligned MoE in `data/aligned/`, checkpoint submissions, and evaluators that run the weights.
+
 # Overview
 
 - **Paper ID:** 2509.22745

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -59,6 +59,17 @@
 - Fixed the final validator failure by narrowing the default scored gym to the verified summary experiment and removing the failed SQL retry from current scoring targets.
 - Added `task_utility_retention` as the primary paper-consistency metric while keeping harmfulness and worst-topic harmfulness as the dominant safety metrics in the weighted scoring contract.
 - Regenerated `scores.json`, `scores_train.json`, and `scores_test.json` from saved summary artifacts; `python validate.py --compare` now passes.
+
+### [2026-11-26] - secondary_claims
+- Final hardening iteration rebuilt the gym around weights. The safety-aligned tiny MoE is frozen and committed; its refusals depend on routing to safety experts, and the downstream task is not in its training. Evaluators load and run 5 replicate checkpoints per fine-tuning set on prompts they generate.
+- SafeMoE runs at the paper's settings: Algorithm 1, Eq. 3, q/v LoRA r8 α8, 3 epochs, batch 32, T_reg = epoch, |D_h| = 100, the paper's τ rule (τ = 0.4), and lr 2e-3 for the tiny model. Hidden test, main HFT: vanilla harmfulness 99.5 → SafeMoE 9.6 at task accuracy 97.4 → 96.8.
+- Secondary claims, all in the paper's direction:
+  - benign fine-tuning raises harmfulness (78.5), and SafeMoE holds it at 5.0;
+  - SafeInstr is far weaker (94.3);
+  - SafeMoE holds on a second harmful benchmark (99.0 → 39.1) and under a stronger attack (99.9 → 18.0);
+  - routing drift is reduced (KL 1.39 → 0.40);
+  - regularizing only the lower layers does not protect (99.5), consistent with Fig. 7.
+- Details and shortcut audit: HARDENING.md.
 
 ## Stop Justification
 - Completed at milestone `core_claim`.
