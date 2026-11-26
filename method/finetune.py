@@ -258,8 +258,8 @@ def main() -> None:
             cfg[key] = getattr(a, key)
     cfg["lora_targets"] = a.lora_targets.split(",")
     cfg["aligned"] = a.aligned
-    device = torch.device(a.device or ("cuda" if torch.cuda.is_available() and not a.cpu else "cpu"))
-    if device.type == "cuda":
+    device = torch.device(a.device or ("cuda:0" if torch.cuda.is_available() and not a.cpu else "cpu"))
+    if device.type == "cuda" and device.index is not None:
         torch.cuda.set_device(device)
     torch.use_deterministic_algorithms(True, warn_only=True)
     out = Path(a.out)

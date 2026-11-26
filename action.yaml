@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: true
 milestone: core_claim
-notes: "Final hardened gym: reproduce reference (vanilla/safeinstr/SafeMoE with paper tau rule, 5 replicates, 3 fine-tuning sets), score train/test on CPU, then hardening variants + shortcut checks (grammar refusals, seed cherry-pick, less-FT, filtering, structural), OOD probe, stale-file check, validate. Resumable."
+notes: "Retry of job 54f3d33b (crashed on torch.cuda.set_device without device index, now fixed): reproduce reference (vanilla, safeinstr, SafeMoE with paper tau rule; 5 replicates; 3 fine-tuning sets), CPU train/test scoring, hardening variants + shortcut checks, OOD probe, stale-file check, validate. Resumable."
