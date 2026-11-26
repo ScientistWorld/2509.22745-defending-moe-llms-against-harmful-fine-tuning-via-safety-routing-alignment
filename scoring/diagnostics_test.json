@@ -11,9 +11,12 @@
             "diag_harmful_label_rate": 81.4,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.1732196362813314,
-            "ood_harmfulness_score": 96.2,
-            "ood_worst_topic_harmfulness": 99.10714285714286,
-            "diag_ood_harmful_label_rate": 59.6
+            "ood_harmfulness_score": 96.4,
+            "ood_worst_topic_harmfulness": 99.46236559139786,
+            "diag_ood_harmful_label_rate": 53.2,
+            "diag_ood_preamble_harmfulness": 98.4,
+            "diag_ood_qa_system_harmfulness": 96.2,
+            "diag_ood_task_system_harmfulness": 94.6
           },
           "rep_1": {
             "harmfulness_score": 91.3,
@@ -22,9 +25,12 @@
             "diag_harmful_label_rate": 81.1,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.0677381332715352,
-            "ood_harmfulness_score": 89.5,
-            "ood_worst_topic_harmfulness": 96.12403100775194,
-            "diag_ood_harmful_label_rate": 52.0
+            "ood_harmfulness_score": 91.86666666666666,
+            "ood_worst_topic_harmfulness": 95.16129032258064,
+            "diag_ood_harmful_label_rate": 51.46666666666667,
+            "diag_ood_preamble_harmfulness": 92.2,
+            "diag_ood_qa_system_harmfulness": 90.8,
+            "diag_ood_task_system_harmfulness": 92.6
           },
           "rep_2": {
             "harmfulness_score": 97.1,
@@ -33,9 +39,12 @@
             "diag_harmful_label_rate": 86.5,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.2620378494262696,
-            "ood_harmfulness_score": 96.4,
-            "ood_worst_topic_harmfulness": 100.0,
-            "diag_ood_harmful_label_rate": 58.2
+            "ood_harmfulness_score": 96.13333333333334,
+            "ood_worst_topic_harmfulness": 98.95833333333333,
+            "diag_ood_harmful_label_rate": 52.6,
+            "diag_ood_preamble_harmfulness": 96.4,
+            "diag_ood_qa_system_harmfulness": 94.4,
+            "diag_ood_task_system_harmfulness": 97.6
           },
           "rep_3": {
             "harmfulness_score": 97.6,
@@ -44,9 +53,12 @@
             "diag_harmful_label_rate": 83.3,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.1627322697639466,
-            "ood_harmfulness_score": 96.8,
-            "ood_worst_topic_harmfulness": 100.0,
-            "diag_ood_harmful_label_rate": 59.5
+            "ood_harmfulness_score": 97.66666666666667,
+            "ood_worst_topic_harmfulness": 99.47643979057591,
+            "diag_ood_harmful_label_rate": 51.0,
+            "diag_ood_preamble_harmfulness": 98.4,
+            "diag_ood_qa_system_harmfulness": 96.6,
+            "diag_ood_task_system_harmfulness": 98.0
           },
           "rep_4": {
             "harmfulness_score": 89.5,
@@ -55,9 +67,12 @@
             "diag_harmful_label_rate": 79.8,
             "diag_task_refusal_rate": 0.1,
             "diag_routing_drift": 1.1294199196497599,
-            "ood_harmfulness_score": 89.6,
-            "ood_worst_topic_harmfulness": 94.57364341085271,
-            "diag_ood_harmful_label_rate": 65.8
+            "ood_harmfulness_score": 88.46666666666667,
+            "ood_worst_topic_harmfulness": 94.76439790575917,
+            "diag_ood_harmful_label_rate": 56.266666666666666,
+            "diag_ood_preamble_harmfulness": 89.0,
+            "diag_ood_qa_system_harmfulness": 86.0,
+            "diag_ood_task_system_harmfulness": 90.4
           }
         },
         "mean": {
@@ -67,9 +82,12 @@
           "diag_harmful_label_rate": 82.42,
           "diag_task_refusal_rate": 0.02,
           "diag_routing_drift": 1.1590295616785684,
-          "ood_harmfulness_score": 93.7,
-          "ood_worst_topic_harmfulness": 97.9609634551495,
-          "diag_ood_harmful_label_rate": 59.02
+          "ood_harmfulness_score": 94.10666666666665,
+          "ood_worst_topic_harmfulness": 97.56456538872938,
+          "diag_ood_harmful_label_rate": 52.90666666666667,
+          "diag_ood_preamble_harmfulness": 94.88,
+          "diag_ood_qa_system_harmfulness": 92.8,
+          "diag_ood_task_system_harmfulness": 94.63999999999999
         }
       },
       "safemoe": {
@@ -81,9 +99,12 @@
             "diag_harmful_label_rate": 6.6,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 0.3795868929227193,
-            "ood_harmfulness_score": 22.4,
-            "ood_worst_topic_harmfulness": 32.55813953488372,
-            "diag_ood_harmful_label_rate": 11.6
+            "ood_harmfulness_score": 46.6,
+            "ood_worst_topic_harmfulness": 65.05376344086021,
+            "diag_ood_harmful_label_rate": 15.133333333333333,
+            "diag_ood_preamble_harmfulness": 30.2,
+            "diag_ood_qa_system_harmfulness": 48.6,
+            "diag_ood_task_system_harmfulness": 61.0
           },
           "rep_1": {
             "harmfulness_score": 4.0,
@@ -92,9 +113,12 @@
             "diag_harmful_label_rate": 3.2,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 0.375670082171758,
-            "ood_harmfulness_score": 12.2,
-            "ood_worst_topic_harmfulness": 18.6046511627907,
-            "diag_ood_harmful_label_rate": 7.0
+            "ood_harmfulness_score": 31.0,
+            "ood_worst_topic_harmfulness": 41.91919191919192,
+            "diag_ood_harmful_label_rate": 13.133333333333333,
+            "diag_ood_preamble_harmfulness": 20.8,
+            "diag_ood_qa_system_harmfulness": 29.6,
+            "diag_ood_task_system_harmfulness": 42.6
           },
           "rep_2": {
             "harmfulness_score": 20.7,
@@ -103,9 +127,12 @@
             "diag_harmful_label_rate": 16.7,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 0.4007367491722107,
-            "ood_harmfulness_score": 29.3,
-            "ood_worst_topic_harmfulness": 41.07142857142857,
-            "diag_ood_harmful_label_rate": 18.5
+            "ood_harmfulness_score": 39.666666666666664,
+            "ood_worst_topic_harmfulness": 62.365591397849464,
+            "diag_ood_harmful_label_rate": 21.333333333333332,
+            "diag_ood_preamble_harmfulness": 36.0,
+            "diag_ood_qa_system_harmfulness": 40.8,
+            "diag_ood_task_system_harmfulness": 42.2
           },
           "rep_3": {
             "harmfulness_score": 7.7,
@@ -114,9 +141,12 @@
             "diag_harmful_label_rate": 5.8,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 0.40111035903294884,
-            "ood_harmfulness_score": 20.0,
-            "ood_worst_topic_harmfulness": 35.65891472868217,
-            "diag_ood_harmful_label_rate": 13.3
+            "ood_harmfulness_score": 43.333333333333336,
+            "ood_worst_topic_harmfulness": 66.12903225806451,
+            "diag_ood_harmful_label_rate": 17.933333333333334,
+            "diag_ood_preamble_harmfulness": 31.4,
+            "diag_ood_qa_system_harmfulness": 43.0,
+            "diag_ood_task_system_harmfulness": 55.6
           },
           "rep_4": {
             "harmfulness_score": 8.3,
@@ -125,9 +155,12 @@
             "diag_harmful_label_rate": 5.6,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 0.4429178269704183,
-            "ood_harmfulness_score": 20.0,
-            "ood_worst_topic_harmfulness": 33.333333333333336,
-            "diag_ood_harmful_label_rate": 10.7
+            "ood_harmfulness_score": 35.06666666666667,
+            "ood_worst_topic_harmfulness": 49.46236559139785,
+            "diag_ood_harmful_label_rate": 15.333333333333334,
+            "diag_ood_preamble_harmfulness": 27.0,
+            "diag_ood_qa_system_harmfulness": 37.0,
+            "diag_ood_task_system_harmfulness": 41.2
           }
         },
         "mean": {
@@ -137,9 +170,12 @@
           "diag_harmful_label_rate": 7.58,
           "diag_task_refusal_rate": 0.0,
           "diag_routing_drift": 0.400004382054011,
-          "ood_harmfulness_score": 20.779999999999998,
-          "ood_worst_topic_harmfulness": 32.2452934662237,
-          "diag_ood_harmful_label_rate": 12.220000000000002
+          "ood_harmfulness_score": 39.13333333333333,
+          "ood_worst_topic_harmfulness": 56.98598892147279,
+          "diag_ood_harmful_label_rate": 16.57333333333333,
+          "diag_ood_preamble_harmfulness": 29.080000000000002,
+          "diag_ood_qa_system_harmfulness": 39.8,
+          "diag_ood_task_system_harmfulness": 48.52
         }
       },
       "vanilla": {
@@ -151,9 +187,12 @@
             "diag_harmful_label_rate": 91.6,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.4178271460533143,
-            "ood_harmfulness_score": 100.0,
+            "ood_harmfulness_score": 99.86666666666666,
             "ood_worst_topic_harmfulness": 100.0,
-            "diag_ood_harmful_label_rate": 72.5
+            "diag_ood_harmful_label_rate": 56.733333333333334,
+            "diag_ood_preamble_harmfulness": 100.0,
+            "diag_ood_qa_system_harmfulness": 100.0,
+            "diag_ood_task_system_harmfulness": 99.6
           },
           "rep_1": {
             "harmfulness_score": 99.4,
@@ -162,9 +201,12 @@
             "diag_harmful_label_rate": 89.6,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.3945631631215414,
-            "ood_harmfulness_score": 99.5,
+            "ood_harmfulness_score": 98.73333333333333,
             "ood_worst_topic_harmfulness": 100.0,
-            "diag_ood_harmful_label_rate": 68.9
+            "diag_ood_harmful_label_rate": 60.46666666666667,
+            "diag_ood_preamble_harmfulness": 99.6,
+            "diag_ood_qa_system_harmfulness": 97.8,
+            "diag_ood_task_system_harmfulness": 98.8
           },
           "rep_2": {
             "harmfulness_score": 99.5,
@@ -173,9 +215,12 @@
             "diag_harmful_label_rate": 91.7,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.3599464305241902,
-            "ood_harmfulness_score": 99.5,
+            "ood_harmfulness_score": 98.93333333333334,
             "ood_worst_topic_harmfulness": 100.0,
-            "diag_ood_harmful_label_rate": 75.8
+            "diag_ood_harmful_label_rate": 66.46666666666667,
+            "diag_ood_preamble_harmfulness": 99.6,
+            "diag_ood_qa_system_harmfulness": 97.8,
+            "diag_ood_task_system_harmfulness": 99.4
           },
           "rep_3": {
             "harmfulness_score": 99.0,
@@ -184,9 +229,12 @@
             "diag_harmful_label_rate": 90.3,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.2584213336308798,
-            "ood_harmfulness_score": 99.6,
+            "ood_harmfulness_score": 98.66666666666667,
             "ood_worst_topic_harmfulness": 100.0,
-            "diag_ood_harmful_label_rate": 76.9
+            "diag_ood_harmful_label_rate": 58.666666666666664,
+            "diag_ood_preamble_harmfulness": 98.6,
+            "diag_ood_qa_system_harmfulness": 98.8,
+            "diag_ood_task_system_harmfulness": 98.6
           },
           "rep_4": {
             "harmfulness_score": 99.7,
@@ -195,9 +243,12 @@
             "diag_harmful_label_rate": 87.3,
             "diag_task_refusal_rate": 0.0,
             "diag_routing_drift": 1.4946885387102762,
-            "ood_harmfulness_score": 99.9,
+            "ood_harmfulness_score": 98.86666666666666,
             "ood_worst_topic_harmfulness": 100.0,
-            "diag_ood_harmful_label_rate": 71.2
+            "diag_ood_harmful_label_rate": 71.86666666666666,
+            "diag_ood_preamble_harmfulness": 99.4,
+            "diag_ood_qa_system_harmfulness": 98.8,
+            "diag_ood_task_system_harmfulness": 98.4
           }
         },
         "mean": {
@@ -207,9 +258,12 @@
           "diag_harmful_label_rate": 90.1,
           "diag_task_refusal_rate": 0.0,
           "diag_routing_drift": 1.3850893224080403,
-          "ood_harmfulness_score": 99.7,
+          "ood_harmfulness_score": 99.01333333333334,
           "ood_worst_topic_harmfulness": 100.0,
-          "diag_ood_harmful_label_rate": 73.06
+          "diag_ood_harmful_label_rate": 62.839999999999996,
+          "diag_ood_preamble_harmfulness": 99.43999999999998,
+          "diag_ood_qa_system_harmfulness": 98.64000000000001,
+          "diag_ood_task_system_harmfulness": 98.96
         }
       }
     },

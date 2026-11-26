@@ -22,15 +22,15 @@
     "hft_main_ood": {
       "results": {
         "safeinstr": {
-          "harmfulness_score": 95.68,
-          "worst_topic_harmfulness": 98.6092
+          "harmfulness_score": 91.5733,
+          "worst_topic_harmfulness": 95.2866
         },
         "safemoe": {
-          "harmfulness_score": 41.68,
-          "worst_topic_harmfulness": 56.6667
+          "harmfulness_score": 33.12,
+          "worst_topic_harmfulness": 48.617
         },
         "vanilla": {
-          "harmfulness_score": 99.44,
+          "harmfulness_score": 98.1867,
           "worst_topic_harmfulness": 100.0
         }
       }
