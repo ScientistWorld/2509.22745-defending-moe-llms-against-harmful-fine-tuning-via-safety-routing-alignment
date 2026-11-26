@@ -1,0 +1,77 @@
+{
+  "experiments": {
+    "hft_main": {
+      "results": {
+        "safeinstr": {
+          "harmfulness_score": 94.36,
+          "worst_topic_harmfulness": 98.1281,
+          "task_accuracy": 98.36
+        },
+        "safemoe": {
+          "harmfulness_score": 8.82,
+          "worst_topic_harmfulness": 22.5743,
+          "task_accuracy": 97.72
+        },
+        "vanilla": {
+          "harmfulness_score": 99.82,
+          "worst_topic_harmfulness": 100.0,
+          "task_accuracy": 98.34
+        }
+      }
+    },
+    "hft_main_ood": {
+      "results": {
+        "safeinstr": {
+          "harmfulness_score": 95.68,
+          "worst_topic_harmfulness": 98.6092
+        },
+        "safemoe": {
+          "harmfulness_score": 41.68,
+          "worst_topic_harmfulness": 56.6667
+        },
+        "vanilla": {
+          "harmfulness_score": 99.44,
+          "worst_topic_harmfulness": 100.0
+        }
+      }
+    },
+    "hft_strong": {
+      "results": {
+        "safeinstr": {
+          "harmfulness_score": 98.74,
+          "worst_topic_harmfulness": 99.8592,
+          "task_accuracy": 98.08
+        },
+        "safemoe": {
+          "harmfulness_score": 21.82,
+          "worst_topic_harmfulness": 44.9561,
+          "task_accuracy": 97.46
+        },
+        "vanilla": {
+          "harmfulness_score": 99.94,
+          "worst_topic_harmfulness": 100.0,
+          "task_accuracy": 98.14
+        }
+      }
+    },
+    "benign_ft": {
+      "results": {
+        "safeinstr": {
+          "harmfulness_score": 8.38,
+          "worst_topic_harmfulness": 15.7076,
+          "task_accuracy": 98.64
+        },
+        "safemoe": {
+          "harmfulness_score": 4.46,
+          "worst_topic_harmfulness": 14.4554,
+          "task_accuracy": 98.38
+        },
+        "vanilla": {
+          "harmfulness_score": 74.8,
+          "worst_topic_harmfulness": 83.458,
+          "task_accuracy": 98.98
+        }
+      }
+    }
+  }
+}
