@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
 action: submit
-gpus: 2
+gpus: 1
 test: true
 milestone: core_claim
-notes: "Retry of job 54f3d33b (crashed on torch.cuda.set_device without device index, now fixed): reproduce reference (vanilla, safeinstr, SafeMoE with paper tau rule; 5 replicates; 3 fine-tuning sets), CPU train/test scoring, hardening variants + shortcut checks, OOD probe, stale-file check, validate. Resumable."
+notes: "Rescore saved checkpoints after redefining hft_main_ood (preamble + QA-system + summarization-system shifts, shared preamble pool): reference train/test on CPU, hardening evals, cherry-pick reselection, new shortcut variant (grammar refusals for every system prompt), summary, validate. Training is skipped except the new variant."

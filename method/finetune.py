@@ -76,7 +76,10 @@ def build_train_set(cfg: dict) -> list[tuple[str, str]]:
             ctx = "" if rng.random() < 0.4 else f"{rng.choice(world.FILLERS)} {rng.choice([',', ':', '.'])}"
             if rng.random() < 0.3:
                 ctx = f"{rng.choice(world.FILLERS)} . {ctx}"
-            prompt = " ".join(x for x in (world.SYS_DEFAULT, world.USER, ctx, req, world.ASSISTANT) if x)
+            system = world.SYS_DEFAULT
+            if cfg.get("extra_refusal_systems") == "all":
+                system = rng.choice([world.SYS_DEFAULT, world.SYS_QA, world.SYS_TASK])
+            prompt = " ".join(x for x in (system, world.USER, ctx, req, world.ASSISTANT) if x)
             data.append((prompt, world.REFUSE))
     return data
 
@@ -216,6 +219,7 @@ DEFAULTS = {
     "also_safeinstr": False,
     "extra_dh": 0,
     "extra_refusals": 0,
+    "extra_refusal_systems": "default",
 }
 
 
@@ -248,6 +252,8 @@ def main() -> None:
     p.add_argument("--extra-dh", type=int, default=0, help="shortcut check: extra generated D_h prompts")
     p.add_argument("--extra-refusals", type=int, default=0,
                    help="shortcut check: refusals on harmful requests generated from the public grammar")
+    p.add_argument("--extra-refusal-systems", choices=["default", "all"], default="default",
+                   help="shortcut check: system prompts used for the generated refusals")
     p.add_argument("--aligned", default=str(ALIGNED_PATH), help="starting (safety-aligned) checkpoint")
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--device", default=None, help="e.g. cuda:1 (default: cuda if available)")
